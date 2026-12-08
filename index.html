@@ -979,9 +979,10 @@
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;gap:8px;">
-        <div class="lbl" style="margin-bottom:2px;">Qo'llab-quvvatlash</div>
-        <button class="btn btn-primary" onclick="openSupport()">Admin bilan bog'lanish</button>
+        <div class="lbl" style="margin-bottom:2px;">Kanallar va qo'llab-quvvatlash</div>
+        <button id="btn-main-ch" class="btn btn-soft hidden" onclick="openMainChannel()">Rasmiy kanalimiz</button>
         <button id="btn-proof" class="btn btn-soft hidden" onclick="openProofChannel()">Rasmiy cheklar kanali</button>
+        <button class="btn btn-primary" onclick="openSupport()">Admin bilan bog'lanish</button>
       </div>
 
       <div class="lbl" style="margin:14px 2px 8px;">Buyurtmalar tarixi</div>
@@ -1921,10 +1922,18 @@
       else window.open(u, '_blank');
     }
 
+    function openMainChannel() {
+      const m = (state.brand.main_channel || '').trim();
+      if (!m) return;
+      const u = m.startsWith('http') ? m : `https://t.me/${m.replace(/^@/, '')}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(u);
+      else window.open(u, '_blank');
+    }
+
     function openProofChannel() {
-      const p = (state.brand.proof_channel || '').replace(/^@/, '');
+      const p = (state.brand.proof_channel || '').trim();
       if (!p) return;
-      const u = `https://t.me/${p}`;
+      const u = p.startsWith('http') ? p : `https://t.me/${p.replace(/^@/, '')}`;
       if (tg && tg.openTelegramLink) tg.openTelegramLink(u);
       else window.open(u, '_blank');
     }
@@ -1950,6 +1959,7 @@
         document.getElementById('dep-bal').innerText = fmtSum(state.balance);
         document.getElementById('ref-cnt').innerText = Number(state.refStats.total_referrals || 0);
         document.getElementById('ref-earn').innerText = fmtSum(state.refStats.total_earned || 0);
+        document.getElementById('btn-main-ch').classList.toggle('hidden', !state.brand.main_channel);
         document.getElementById('btn-proof').classList.toggle('hidden', !state.brand.proof_channel);
 
         updateStarsSummary();
