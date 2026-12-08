@@ -1181,12 +1181,55 @@
         return state.username.replace(/^@/, '');
       }
       const inpId = kind === 'stars' ? 'stars-user' : (kind === 'prem' ? 'prem-user' : 'gift-user');
-      const v = (document.getElementById(inpId).value || '').trim().replace(/^@/, '');
-      if (v.length < 3) {
-        showToast("Qabul qiluvchi @username ni kiriting");
+      let v = (document.getElementById(inpId).value || '').trim();
+      const tme = v.match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/@?([a-zA-Z0-9_]{3,32})\/?$/i);
+      if (tme) v = tme[1];
+      v = v.replace(/^@/, '').trim();
+      if (!/^[a-zA-Z][a-zA-Z0-9_]{2,31}$/.test(v) || v.includes('__') || v.endsWith('_')) {
+        showToast("To'g'ri Telegram @username kiriting");
         return '';
       }
       return v;
+    }
+
+    async function verifyTargetUser(kind, target, btnId, restoreFn) {
+      if (state.recMode[kind] === 'self' && state.username && target.toLowerCase() === state.username.replace(/^@/, '').toLowerCase()) {
+        const myName = [tg?.initDataUnsafe?.user?.first_name, tg?.initDataUnsafe?.user?.last_name].filter(Boolean).join(' ').trim();
+        return { username: target, full_name: myName };
+      }
+      const btn = document.getElementById(btnId);
+      const prevText = btn ? btn.innerText : '';
+      if (btn) { btn.disabled = true; btn.innerText = 'Foydalanuvchi tekshirilmoqda...'; }
+      try {
+        const api = await ensureApiUrl();
+        if (!api) {
+          showToast("Server bilan aloqa yo'q, qayta urinib ko'ring");
+          return null;
+        }
+        const r = await apiFetch(`${api}/api/check_user?user_id=${state.userId}&username=${encodeURIComponent(target)}`);
+        const d = await r.json();
+        if (!d.success || !d.exists) {
+          showToast(d.error || `@${target} nomli Telegram foydalanuvchi topilmadi!`);
+          return null;
+        }
+        return { username: d.username || target, full_name: d.full_name || '' };
+      } catch (e) {
+        showToast("Foydalanuvchini tekshirib bo'lmadi, qayta urinib ko'ring");
+        return null;
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          if (typeof restoreFn === 'function') restoreFn();
+          else btn.innerText = prevText;
+        }
+      }
+    }
+
+    function fmtVerifiedTarget(info) {
+      const u = info.username || '';
+      const fn = (info.full_name || '').trim();
+      if (fn && fn.toLowerCase() !== `@${u.toLowerCase()}`) return `${fn} (@${u}) ✓`;
+      return `@${u} ✓`;
     }
 
     // Avtomatik to'lov cheki yaratib Hisob (Plastik karta) sahifasiga o'tish
@@ -1265,11 +1308,15 @@
     }
 
     async function buyStars() {
-      const target = getTargetUsername('stars');
-      if (!target) return;
+      const rawTarget = getTargetUsername('stars');
+      if (!rawTarget) return;
       const qty = parseInt(document.getElementById('stars-qty').value || '0', 10);
       if (qty < 50 || qty > 50000) { showToast("50 dan 50,000 gacha kiriting"); return; }
       const total = qty * Number(state.prices.star_price || 220);
+
+      const verified = await verifyTargetUser('stars', rawTarget, 'btn-buy-stars');
+      if (!verified) return;
+      const target = verified.username;
 
       if (state.balance < total) {
         const missing = Math.max(1000, total - state.balance);
@@ -1279,7 +1326,7 @@
 
       openConfirmModal({
         service: `${qty.toLocaleString('uz-UZ')} ⭐️ Stars`,
-        target: `@${target}`,
+        target: fmtVerifiedTarget(verified),
         price: total,
         onConfirm: async () => {
           const btn = document.getElementById('btn-buy-stars');
@@ -1329,10 +1376,14 @@
         openSupport();
         return;
       }
-      const target = getTargetUsername('prem');
-      if (!target) return;
+      const rawTarget = getTargetUsername('prem');
+      if (!rawTarget) return;
       const map = { 1: state.prices.premium_1m, 3: state.prices.premium_3m, 6: state.prices.premium_6m, 12: state.prices.premium_12m };
       const total = Number(map[state.selectedPremMonths] || 0);
+
+      const verified = await verifyTargetUser('prem', rawTarget, 'btn-buy-prem', updatePremSummary);
+      if (!verified) return;
+      const target = verified.username;
 
       if (state.balance < total) {
         const missing = Math.max(1000, total - state.balance);
@@ -1343,7 +1394,7 @@
       const months = state.selectedPremMonths;
       openConfirmModal({
         service: `${months} oylik Telegram Premium`,
-        target: `@${target}`,
+        target: fmtVerifiedTarget(verified),
         price: total,
         onConfirm: async () => {
           const btn = document.getElementById('btn-buy-prem');
@@ -1411,10 +1462,14 @@
     }
 
     async function buyGift() {
-      const target = getTargetUsername('gift');
-      if (!target) return;
+      const rawTarget = getTargetUsername('gift');
+      if (!rawTarget) return;
       if (!state.selectedGift) { showToast("Sovg'ani tanlang"); return; }
       const total = Number(state.selectedGift.price_uzs || 0);
+
+      const verified = await verifyTargetUser('gift', rawTarget, 'btn-buy-gift');
+      if (!verified) return;
+      const target = verified.username;
 
       if (state.balance < total) {
         const missing = Math.max(1000, total - state.balance);
@@ -1427,7 +1482,7 @@
       const hideName = state.giftHideName;
       openConfirmModal({
         service: `${gift.emoji || '🎁'} ${gift.title || 'Gift'} (${hideName ? 'Anonim' : 'Ochiq'})`,
-        target: `@${target}`,
+        target: fmtVerifiedTarget(verified),
         price: total,
         onConfirm: async () => {
           const btn = document.getElementById('btn-buy-gift');
