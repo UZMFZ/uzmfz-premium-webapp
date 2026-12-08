@@ -641,6 +641,46 @@
       width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
       border: 2px solid var(--accent); flex-shrink: 0;
     }
+
+    /* Purchase Confirmation Bottom Sheet Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(5, 10, 20, 0.68);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 12px 12px max(16px, env(safe-area-inset-bottom));
+    }
+    .modal-sheet {
+      width: 100%; max-width: 460px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(22px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-handle {
+      width: 42px; height: 4px; border-radius: 999px;
+      background: var(--border); margin: 0 auto 12px;
+    }
+    .modal-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 16.5px; font-weight: 800; color: var(--text); }
+    .kv-list {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 15px; padding: 4px 13px; margin-bottom: 14px;
+    }
+    .kv {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+    }
+    .kv:last-child { border-bottom: none; }
+    .kv span:first-child { color: var(--muted); font-weight: 600; flex-shrink: 0; }
+    .kv span:last-child { color: var(--text); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
   </style>
 </head>
 <body>
@@ -974,6 +1014,30 @@
     </div>
   </nav>
 
+  <!-- ==================== MODAL: XARIDNI TASDIQLASH ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden" onclick="if(event.target === this) closeConfirmModal()">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-hdr">
+        <div class="modal-title">Xaridni tasdiqlash</div>
+        <button class="icon-btn" onclick="closeConfirmModal()" aria-label="Yopish">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="kv-list">
+        <div class="kv"><span>Xizmat</span><span id="cm-service">-</span></div>
+        <div class="kv"><span id="cm-target-lbl">Qabul qiluvchi</span><span id="cm-target">-</span></div>
+        <div class="kv"><span>Narxi</span><span id="cm-price">-</span></div>
+        <div class="kv"><span>Hozirgi balans</span><span id="cm-cur">-</span></div>
+        <div class="kv"><span>Xariddan keyin</span><span id="cm-rem" style="color:var(--green);">-</span></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-soft" onclick="closeConfirmModal()">Bekor qilish</button>
+        <button id="cm-ok-btn" class="btn btn-primary" onclick="executeConfirmedPurchase()">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     const urlParams = new URLSearchParams(window.location.search);
@@ -1000,6 +1064,7 @@
       orderFilter: 'ALL',
       currentNav: 'shop',
       activeDeposit: null,
+      pendingAction: null,
       depTimerId: null,
       numPollId: null,
       numShortfall: null,
@@ -1139,6 +1204,39 @@
       await createDeposit(amt);
     }
 
+    // ==================== XARIDNI TASDIQLASH MODALI ====================
+    function openConfirmModal(opts) {
+      state.pendingAction = opts.onConfirm;
+      document.getElementById('cm-service').innerText = opts.service || '-';
+      document.getElementById('cm-target-lbl').innerText = opts.targetLabel || 'Qabul qiluvchi';
+      document.getElementById('cm-target').innerText = opts.target || '-';
+      document.getElementById('cm-price').innerText = fmtSum(opts.price);
+      document.getElementById('cm-cur').innerText = fmtSum(state.balance);
+      document.getElementById('cm-rem').innerText = fmtSum(Math.max(0, state.balance - Number(opts.price || 0)));
+      const okBtn = document.getElementById('cm-ok-btn');
+      okBtn.disabled = false;
+      okBtn.innerText = 'Tasdiqlash';
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      state.pendingAction = null;
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    async function executeConfirmedPurchase() {
+      if (typeof state.pendingAction !== 'function') return;
+      const fn = state.pendingAction;
+      const okBtn = document.getElementById('cm-ok-btn');
+      okBtn.disabled = true;
+      okBtn.innerText = 'Bajarilmoqda...';
+      try {
+        await fn();
+      } finally {
+        closeConfirmModal();
+      }
+    }
+
     // ==================== STARS ====================
     function pickStars(qty, btn) {
       document.querySelectorAll('#sec-stars .tile').forEach(el => el.classList.remove('active'));
@@ -1179,23 +1277,30 @@
         return;
       }
 
-      const btn = document.getElementById('btn-buy-stars');
-      btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
-      try {
-        const api = await ensureApiUrl();
-        const r = await apiFetch(`${api}/api/buy_stars`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: state.userId, target_username: target, stars: qty }),
-        });
-        const d = await r.json();
-        if (d.success) {
-          showToast(d.message || "Stars yuborildi!");
-          loadUserInfo(false);
-        } else if (d.error === 'insufficient_balance') {
-          await startInstantDeposit(d.missing || (total - state.balance));
-        } else showToast(d.error || 'Xatolik');
-      } catch (e) { showToast('Aloqa xatosi'); }
-      finally { btn.disabled = false; btn.innerText = 'Stars sotib olish'; }
+      openConfirmModal({
+        service: `${qty.toLocaleString('uz-UZ')} ⭐️ Stars`,
+        target: `@${target}`,
+        price: total,
+        onConfirm: async () => {
+          const btn = document.getElementById('btn-buy-stars');
+          btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
+          try {
+            const api = await ensureApiUrl();
+            const r = await apiFetch(`${api}/api/buy_stars`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_id: state.userId, target_username: target, stars: qty }),
+            });
+            const d = await r.json();
+            if (d.success) {
+              showToast(d.message || "Stars yuborildi!");
+              loadUserInfo(false);
+            } else if (d.error === 'insufficient_balance') {
+              await startInstantDeposit(d.missing || (total - state.balance));
+            } else showToast(d.error || 'Xatolik');
+          } catch (e) { showToast('Aloqa xatosi'); }
+          finally { btn.disabled = false; btn.innerText = 'Stars sotib olish'; }
+        },
+      });
     }
 
     // ==================== PREMIUM ====================
@@ -1235,21 +1340,29 @@
         return;
       }
 
-      const btn = document.getElementById('btn-buy-prem');
-      btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
-      try {
-        const api = await ensureApiUrl();
-        const r = await apiFetch(`${api}/api/buy_premium`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: state.userId, target_username: target, months: state.selectedPremMonths }),
-        });
-        const d = await r.json();
-        if (d.success) { showToast(d.message || "Premium buyurtmasi qabul qilindi!"); loadUserInfo(false); }
-        else if (d.error === 'insufficient_balance') {
-          await startInstantDeposit(d.missing || (total - state.balance));
-        } else showToast(d.error || 'Xatolik');
-      } catch (e) { showToast('Aloqa xatosi'); }
-      finally { btn.disabled = false; btn.innerText = 'Premium sotib olish'; }
+      const months = state.selectedPremMonths;
+      openConfirmModal({
+        service: `${months} oylik Telegram Premium`,
+        target: `@${target}`,
+        price: total,
+        onConfirm: async () => {
+          const btn = document.getElementById('btn-buy-prem');
+          btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
+          try {
+            const api = await ensureApiUrl();
+            const r = await apiFetch(`${api}/api/buy_premium`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_id: state.userId, target_username: target, months }),
+            });
+            const d = await r.json();
+            if (d.success) { showToast(d.message || "Premium buyurtmasi qabul qilindi!"); loadUserInfo(false); }
+            else if (d.error === 'insufficient_balance') {
+              await startInstantDeposit(d.missing || (total - state.balance));
+            } else showToast(d.error || 'Xatolik');
+          } catch (e) { showToast('Aloqa xatosi'); }
+          finally { btn.disabled = false; updatePremSummary(); }
+        },
+      });
     }
 
     // ==================== GIFTS ====================
@@ -1309,28 +1422,37 @@
         return;
       }
 
+      const gift = state.selectedGift;
       const msg = (document.getElementById('gift-msg').value || '').trim();
-      const btn = document.getElementById('btn-buy-gift');
-      btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
-      try {
-        const api = await ensureApiUrl();
-        const r = await apiFetch(`${api}/api/buy_gift`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            user_id: state.userId,
-            target_username: target,
-            gift_id: state.selectedGift.id,
-            message_text: msg,
-            hide_name: state.giftHideName,
-          }),
-        });
-        const d = await r.json();
-        if (d.success) { showToast(d.message || "Sovg'a yuborildi!"); loadUserInfo(false); }
-        else if (d.error === 'insufficient_balance') {
-          await startInstantDeposit(d.missing || (total - state.balance));
-        } else showToast(d.error || 'Xatolik');
-      } catch (e) { showToast('Aloqa xatosi'); }
-      finally { btn.disabled = false; btn.innerText = "Sovg'a yuborish"; }
+      const hideName = state.giftHideName;
+      openConfirmModal({
+        service: `${gift.emoji || '🎁'} ${gift.title || 'Gift'} (${hideName ? 'Anonim' : 'Ochiq'})`,
+        target: `@${target}`,
+        price: total,
+        onConfirm: async () => {
+          const btn = document.getElementById('btn-buy-gift');
+          btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
+          try {
+            const api = await ensureApiUrl();
+            const r = await apiFetch(`${api}/api/buy_gift`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                user_id: state.userId,
+                target_username: target,
+                gift_id: gift.id,
+                message_text: msg,
+                hide_name: hideName,
+              }),
+            });
+            const d = await r.json();
+            if (d.success) { showToast(d.message || "Sovg'a yuborildi!"); loadUserInfo(false); }
+            else if (d.error === 'insufficient_balance') {
+              await startInstantDeposit(d.missing || (total - state.balance));
+            } else showToast(d.error || 'Xatolik');
+          } catch (e) { showToast('Aloqa xatosi'); }
+          finally { btn.disabled = false; btn.innerText = "Sovg'a yuborish"; }
+        },
+      });
     }
 
     // ==================== VIRTUAL NOMERLAR (TG-LION) ====================
@@ -1493,32 +1615,40 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
-      state.numShortfall = null;
-      renderNumberShortfall();
-      showToast(`${name} raqami olinmoqda...`);
-      try {
-        const api = await ensureApiUrl();
-        const r = await apiFetch(`${api}/api/buy_number`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: state.userId, country_code: code }),
-        });
-        const d = await r.json();
-        if (d.success && d.order) {
-          showToast(`Raqam olindi: ${d.order.phone_number}`);
-          await loadUserInfo(false);
-          await loadNumbers(false);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (d.error_code === 'insufficient_balance') {
-          state.balance = Number(d.balance ?? state.balance);
-          state.numShortfall = { code, name, price: Number(d.price || priceUzs) };
+      openConfirmModal({
+        service: `📱 ${name}`,
+        targetLabel: 'Xizmat turi',
+        target: 'Telegram virtual nomer',
+        price: priceUzs,
+        onConfirm: async () => {
+          state.numShortfall = null;
           renderNumberShortfall();
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else {
-          showToast(d.error || 'Raqam olinmadi');
-        }
-      } catch (e) {
-        showToast('Server bilan aloqa xatosi');
-      }
+          showToast(`${name} raqami olinmoqda...`);
+          try {
+            const api = await ensureApiUrl();
+            const r = await apiFetch(`${api}/api/buy_number`, {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ user_id: state.userId, country_code: code }),
+            });
+            const d = await r.json();
+            if (d.success && d.order) {
+              showToast(`Raqam olindi: ${d.order.phone_number}`);
+              await loadUserInfo(false);
+              await loadNumbers(false);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (d.error_code === 'insufficient_balance') {
+              state.balance = Number(d.balance ?? state.balance);
+              state.numShortfall = { code, name, price: Number(d.price || priceUzs) };
+              renderNumberShortfall();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+              showToast(d.error || 'Raqam olinmadi');
+            }
+          } catch (e) {
+            showToast('Server bilan aloqa xatosi');
+          }
+        },
+      });
     }
 
     // ==================== DEPOSIT (PLASTIK KARTA VIDJETI) ====================
