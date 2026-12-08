@@ -18,6 +18,8 @@
       --accent-2: #1d4ed8;
       --accent-soft: rgba(37, 99, 235, 0.11);
       --accent-text: #ffffff;
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.13);
       --green: #16a34a;
       --green-soft: rgba(22, 163, 74, 0.12);
       --red: #e11d48;
@@ -39,6 +41,8 @@
       --accent-2: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.18);
       --accent-text: #ffffff;
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.16);
       --green: #22c55e;
       --green-soft: rgba(34, 197, 94, 0.16);
       --red: #fb7185;
@@ -80,17 +84,19 @@
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .brand {
-      font-weight: 800; font-size: 16px; letter-spacing: -0.02em; color: var(--text);
-      display: flex; align-items: center; gap: 8px; min-width: 0;
+      font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em; color: var(--text);
+      display: flex; align-items: center; gap: 9px; min-width: 0;
     }
-    .brand-dot {
-      width: 9px; height: 9px; border-radius: 50%; background: var(--green);
-      box-shadow: 0 0 8px var(--green); flex-shrink: 0;
+    .brand-logo {
+      width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+      border: 1.5px solid var(--accent); flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
     }
-    .top-right { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .brand-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .bal-pill {
       border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-      border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+      border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
       font-variant-numeric: tabular-nums;
     }
@@ -100,11 +106,37 @@
       display: inline-flex; align-items: center; justify-content: center;
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 33px; height: 33px; border-radius: 50%;
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
       display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .icon-btn:active, .bal-pill:active, .btn:active, .tile:active { transform: scale(0.97); }
+
+    /* Active Deposit Live Banner (2-Way Bot <-> WebApp Sync) */
+    .dep-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(37, 99, 235, 0.14));
+      border: 1.5px solid var(--amber);
+      border-radius: 15px; padding: 11px 13px; margin-bottom: 12px;
+      cursor: pointer; box-shadow: var(--shadow);
+    }
+    .dep-banner-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .pulse-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
+      box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65);
+      animation: pulseRing 1.6s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+    .dep-banner-title { font-size: 12.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dep-banner-sub { font-size: 11.5px; font-weight: 700; color: var(--amber); margin-top: 1px; font-variant-numeric: tabular-nums; }
+    .dep-banner-cta {
+      background: var(--amber); color: #111827; font-size: 11.5px; font-weight: 800;
+      padding: 6px 10px; border-radius: 9px; white-space: nowrap; flex-shrink: 0;
+    }
 
     /* 4-Product Clean Segmented Switch */
     .seg-4 {
@@ -138,7 +170,34 @@
       font-size: 11px; font-weight: 700; color: var(--muted);
       text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;
     }
-    .inp-row { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; min-width: 0; }
+    .lbl-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .lbl-row .lbl { margin-bottom: 0; }
+    .rate-pill {
+      font-size: 11.5px; font-weight: 800; color: var(--gold);
+      background: var(--gold-soft); padding: 3px 9px; border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Recipient & Visibility 2-Toggle */
+    .seg-2 {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 12px;
+    }
+    .opt-btn {
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      color: var(--muted); border-radius: 12px; padding: 10px 8px;
+      font-weight: 700; font-size: 12.5px; cursor: pointer; text-align: center;
+      transition: all 0.15s ease;
+    }
+    .opt-btn.active {
+      border-color: var(--accent); color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .inp-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; min-width: 0; }
     .inp {
       width: 100%; min-width: 0; height: 45px; padding: 0 14px; border-radius: 12px;
       background: var(--surface-2); border: 1.5px solid var(--border);
@@ -174,7 +233,7 @@
       font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px;
       font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .tile.active .tile-sub { color: var(--text); opacity: 0.9; }
+    .tile.active .tile-sub { color: var(--text); opacity: 0.92; }
 
     /* Gift Grid */
     .gift-tile {
@@ -207,10 +266,10 @@
       box-shadow: 0 6px 16px rgba(217, 119, 6, 0.28);
     }
     .btn-soft { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(225, 29, 72, 0.22); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border: 1px solid rgba(225, 29, 72, 0.25); }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    /* Summary & Shortfall */
+    /* Summary Bar */
     .sum-row {
       display: flex; justify-content: space-between; align-items: baseline;
       padding: 13px 0 12px; border-top: 1px solid var(--border); margin-top: 14px;
@@ -219,18 +278,8 @@
       font-size: 19px; font-weight: 800; color: var(--text);
       letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
     }
-    .shortfall-inline {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 12px; border-radius: 12px; margin-bottom: 12px;
-      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.32);
-      font-size: 12.5px; font-weight: 600; color: var(--text);
-    }
-    .shortfall-inline b { color: var(--amber); font-variant-numeric: tabular-nums; }
-    .shortfall-link {
-      border: none; background: var(--amber); color: #ffffff;
-      border-radius: 9px; padding: 6px 11px; font-size: 12px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
+
+    /* Virtual Numbers Shortfall Card */
     .shortfall-card {
       background: var(--surface); border: 1.5px solid var(--amber);
       border-radius: 18px; padding: 15px; margin-bottom: 12px;
@@ -287,19 +336,159 @@
       background: var(--amber-soft); color: var(--amber);
     }
 
-    /* Plastic Deposit Card */
-    .bank-card {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #ffffff; border-radius: 18px; padding: 18px; margin-bottom: 12px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.30);
+    /* ==================== SAHIY-GRADE PLASTIC BANK CARD WIDGET ==================== */
+    .dep-input-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
+    .dep-input-wrap .inp { padding-right: 54px; font-weight: 800; }
+    .dep-input-sfx {
+      position: absolute; right: 14px; font-size: 12px; font-weight: 900;
+      color: var(--gold); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
-    .card-num-big {
-      font-size: 19px; font-weight: 800; letter-spacing: 0.06em; margin: 14px 0 6px;
-      font-variant-numeric: tabular-nums; cursor: pointer;
+    .rc-top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2px; margin-bottom: 12px;
+    }
+    .rc-top-title { font-weight: 800; font-size: 15px; color: var(--text); }
+    .rc-top-id { font-size: 11.5px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-top: 2px; }
+    .rc-top-id span { color: var(--accent-2); font-weight: 700; }
+    .rc-refresh-btn {
+      width: 35px; height: 35px; border-radius: 50%;
+      background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .rc-refresh-btn:active { transform: scale(0.9) rotate(120deg); }
+
+    .bank-card {
+      position: relative; overflow: hidden; user-select: none;
+      background: linear-gradient(to top right, #1d4ed8 0%, #4f46e5 52%, #0ea5e9 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff; border-radius: 22px; padding: 20px; margin-bottom: 14px;
+      box-shadow: 0 14px 32px rgba(29, 78, 216, 0.35);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .bank-card::before {
+      content: ""; position: absolute; right: -40px; bottom: -40px;
+      width: 175px; height: 175px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.13); filter: blur(22px);
+      pointer-events: none;
+    }
+    .bank-card::after {
+      content: ""; position: absolute; left: -40px; top: -40px;
+      width: 145px; height: 145px; border-radius: 50%;
+      background: rgba(56, 189, 248, 0.25); filter: blur(18px);
+      pointer-events: none;
+    }
+    .bc-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+    .bc-net-pill {
+      padding: 4px 12px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff; font-weight: 800; font-size: 11px; letter-spacing: 0.8px; text-transform: uppercase;
+    }
+    .bc-bank-lbl {
+      font-weight: 900; font-size: 11.5px; color: rgba(255, 255, 255, 0.95);
+      letter-spacing: 0.8px; text-transform: uppercase;
+    }
+    .bc-chip-row { position: relative; z-index: 1; padding-top: 2px; }
+    .bc-chip {
+      width: 40px; height: 28px; border-radius: 6px;
+      background: linear-gradient(to top right, #f59e0b, #fef08a 52%, #f59e0b);
+      border: 1px solid rgba(180, 83, 9, 0.45);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .bc-chip-inner {
+      width: 24px; height: 16px; border: 1px solid rgba(146, 64, 14, 0.45);
+      border-radius: 2px; display: grid; grid-template-columns: 1fr 1fr; opacity: 0.65;
+    }
+    .bc-chip-inner div:first-child { border-right: 1px solid rgba(146, 64, 14, 0.45); }
+    .bc-num-row {
+      position: relative; z-index: 1;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .bank-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 17px; font-weight: 900; letter-spacing: 1.4px; color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); cursor: pointer;
+    }
+    .bc-copy-btn {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .bc-copy-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.30); }
+    .bc-holder-row { position: relative; z-index: 1; padding-top: 2px; }
+    .bank-holder {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.95);
     }
 
-    /* Orders List */
+    /* Unique Amount Capsule + Digital Timer + Progress */
+    .rc-pay-section { display: flex; flex-direction: column; gap: 11px; margin-bottom: 13px; }
+    .rc-micro-title {
+      text-align: center; font-size: 10px; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
+    }
+    .rc-amt-wrap { display: flex; justify-content: center; }
+    .rc-amt-capsule {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--surface-2); border: 1.5px solid var(--border);
+      padding: 11px 18px; border-radius: 16px;
+    }
+    .amt-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px; font-weight: 900; color: var(--text);
+      font-variant-numeric: tabular-nums; letter-spacing: -0.3px; cursor: pointer;
+    }
+    .rc-amt-copy {
+      width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text);
+      display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .rc-digital-timer {
+      text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 24px; font-weight: 900; letter-spacing: 3px;
+      color: var(--green); font-variant-numeric: tabular-nums;
+    }
+    .prog-track {
+      width: 100%; height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%; width: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #2563eb, #38bdf8);
+      transition: width 1s linear;
+    }
+    .amt-warn {
+      display: flex; align-items: flex-start; gap: 8px;
+      background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.34);
+      border-radius: 14px; padding: 11px 12px; font-size: 12px; line-height: 1.45;
+      color: var(--text); text-align: left;
+    }
+    .amt-warn b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration: underline; color: var(--amber); }
+    .status-pill {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 10px 12px; border-radius: 13px;
+      background: var(--surface-2); border: 1px solid rgba(245, 158, 11, 0.45);
+      font-size: 12.5px; font-weight: 800; color: var(--amber);
+    }
+    .status-pill.paid { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .status-pill.expired { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .ping-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: currentColor;
+      animation: pulseRing 1.4s infinite;
+    }
+
+    /* Filter Chips & Orders */
+    .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); border-radius: 10px; padding: 7px 12px;
+      font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+    .chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
     .ord-row {
       padding: 12px 13px; border-radius: 15px; background: var(--surface);
       border: 1px solid var(--border); margin-bottom: 8px; box-shadow: var(--shadow);
@@ -346,8 +535,8 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <span class="brand-dot"></span>
-        <span id="hdr-brand">Uzmfz Premium</span>
+        <img class="brand-logo" src="./logo.jpg" alt="Uzmfz Premium" onerror="this.style.display='none'" />
+        <span id="hdr-brand" class="brand-name">Uzmfz Premium</span>
       </div>
       <div class="top-right">
         <button class="bal-pill" onclick="switchNav('deposit')">
@@ -356,12 +545,27 @@
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           </span>
         </button>
+        <button class="icon-btn" onclick="loadUserInfo(true)" aria-label="Yangilash">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+        </button>
         <button id="theme-btn" class="icon-btn" onclick="toggleTheme()" aria-label="Tema"></button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- FAOL TO'LOV CHEKI BANNERI (Bot <-> WebApp 2-tomonlama sinxron) -->
+    <div id="active-dep-banner" class="dep-banner hidden" onclick="switchNav('deposit')">
+      <div class="dep-banner-left">
+        <span class="pulse-dot"></span>
+        <div style="min-width:0;">
+          <div id="banner-dep-title" class="dep-banner-title">Faol to'lov cheki #0</div>
+          <div id="banner-dep-sub" class="dep-banner-sub">0 so'm · 05:00</div>
+        </div>
+      </div>
+      <span class="dep-banner-cta">To'lash →</span>
+    </div>
+
     <!-- ==================== 1. DO'KON (4 TA ASOSIY BO'LIM) ==================== -->
     <section id="view-shop">
       <div class="seg-4">
@@ -373,13 +577,19 @@
 
       <!-- 1A. STARS -->
       <div id="sec-stars" class="card">
-        <div class="lbl">Qabul qiluvchi (@username)</div>
-        <div class="inp-row">
-          <input id="stars-user" class="inp" type="text" placeholder="@username" autocomplete="off" />
-          <button class="self-btn" onclick="fillSelf('stars-user')">O'zimga</button>
+        <div class="lbl">Qabul qiluvchi</div>
+        <div class="seg-2">
+          <button id="stars-rec-self" class="opt-btn active" onclick="setRec('stars','self')">O'zimga</button>
+          <button id="stars-rec-other" class="opt-btn" onclick="setRec('stars','other')">Boshqaga</button>
+        </div>
+        <div id="stars-other-box" class="hidden" style="margin-bottom:12px;">
+          <input id="stars-user" class="inp" type="text" placeholder="@username kiriting" autocomplete="off" />
         </div>
 
-        <div class="lbl">Stars miqdori</div>
+        <div class="lbl-row">
+          <span class="lbl">Stars miqdori</span>
+          <span id="star-rate-lbl" class="rate-pill">1 ⭐️ = 220 so'm</span>
+        </div>
         <div class="grid-3" style="margin-bottom:10px;">
           <button class="tile active" data-stars="50" onclick="pickStars(50, this)"><div class="tile-main">50</div><div id="sp-50" class="tile-sub">-</div></button>
           <button class="tile" data-stars="100" onclick="pickStars(100, this)"><div class="tile-main">100</div><div id="sp-100" class="tile-sub">-</div></button>
@@ -389,25 +599,27 @@
           <button class="tile" data-stars="2500" onclick="pickStars(2500, this)"><div class="tile-main">2,500</div><div id="sp-2500" class="tile-sub">-</div></button>
         </div>
 
-        <input id="stars-qty" class="inp" type="number" min="50" max="10000" value="50" placeholder="Boshqa miqdor (50 – 10000)" oninput="updateStarsSummary()" />
+        <input id="stars-qty" class="inp" type="number" min="50" max="50000" value="50" placeholder="Boshqa miqdor (50 – 50,000)" oninput="onCustomStarsInput()" />
 
         <div class="sum-row">
           <span style="color:var(--muted);font-weight:600;">Jami narx</span>
           <span id="stars-total" class="sum-val">0 so'm</span>
         </div>
-        <div id="stars-shortfall" class="shortfall-inline hidden"></div>
         <button id="btn-buy-stars" class="btn btn-primary" onclick="buyStars()">Stars sotib olish</button>
       </div>
 
       <!-- 1B. PREMIUM -->
       <div id="sec-premium" class="card hidden">
-        <div class="lbl">Qabul qiluvchi (@username)</div>
-        <div class="inp-row">
-          <input id="prem-user" class="inp" type="text" placeholder="@username" autocomplete="off" />
-          <button class="self-btn" onclick="fillSelf('prem-user')">O'zimga</button>
+        <div class="lbl">Qabul qiluvchi</div>
+        <div class="seg-2">
+          <button id="prem-rec-self" class="opt-btn active" onclick="setRec('prem','self')">O'zimga</button>
+          <button id="prem-rec-other" class="opt-btn" onclick="setRec('prem','other')">Boshqaga</button>
+        </div>
+        <div id="prem-other-box" class="hidden" style="margin-bottom:12px;">
+          <input id="prem-user" class="inp" type="text" placeholder="@username kiriting" autocomplete="off" />
         </div>
 
-        <div class="lbl">Muddatni tanlang</div>
+        <div class="lbl">Obuna muddati</div>
         <div class="grid-2" style="margin-bottom:10px;">
           <button class="tile" data-pm="1" onclick="pickPrem(1, this)"><div class="tile-main">1 oy</div><div id="pp-1" class="tile-sub">-</div></button>
           <button class="tile active" data-pm="3" onclick="pickPrem(3, this)"><div class="tile-main">3 oy</div><div id="pp-3" class="tile-sub">-</div></button>
@@ -419,16 +631,18 @@
           <span style="color:var(--muted);font-weight:600;">Jami narx</span>
           <span id="prem-total" class="sum-val">0 so'm</span>
         </div>
-        <div id="prem-shortfall" class="shortfall-inline hidden"></div>
         <button id="btn-buy-prem" class="btn btn-primary" onclick="buyPremium()">Premium sotib olish</button>
       </div>
 
       <!-- 1C. GIFT -->
       <div id="sec-gift" class="card hidden">
-        <div class="lbl">Qabul qiluvchi (@username)</div>
-        <div class="inp-row">
-          <input id="gift-user" class="inp" type="text" placeholder="@username" autocomplete="off" />
-          <button class="self-btn" onclick="fillSelf('gift-user')">O'zimga</button>
+        <div class="lbl">Qabul qiluvchi</div>
+        <div class="seg-2">
+          <button id="gift-rec-self" class="opt-btn active" onclick="setRec('gift','self')">O'zimga</button>
+          <button id="gift-rec-other" class="opt-btn" onclick="setRec('gift','other')">Boshqaga</button>
+        </div>
+        <div id="gift-other-box" class="hidden" style="margin-bottom:12px;">
+          <input id="gift-user" class="inp" type="text" placeholder="@username kiriting" autocomplete="off" />
         </div>
 
         <div class="lbl">Sovg'ani tanlang</div>
@@ -436,13 +650,17 @@
           <div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px 0;">Sovg'alar yuklanmoqda...</div>
         </div>
 
-        <input id="gift-msg" class="inp" type="text" maxlength="100" placeholder="Tabrik xati (ixtiyoriy)" />
+        <div class="lbl">Tabrik va ko'rinish</div>
+        <input id="gift-msg" class="inp" type="text" maxlength="128" placeholder="Tabrik xati (ixtiyoriy)" style="margin-bottom:10px;" />
+        <div class="seg-2" style="margin-bottom:2px;">
+          <button id="gift-vis-open" class="opt-btn active" onclick="setGiftAnon(false)">Ochiq yuborish</button>
+          <button id="gift-vis-anon" class="opt-btn" onclick="setGiftAnon(true)">Anonim yuborish</button>
+        </div>
 
         <div class="sum-row">
           <span style="color:var(--muted);font-weight:600;">Jami narx</span>
           <span id="gift-total" class="sum-val">0 so'm</span>
         </div>
-        <div id="gift-shortfall" class="shortfall-inline hidden"></div>
         <button id="btn-buy-gift" class="btn btn-primary" onclick="buyGift()">Sovg'a yuborish</button>
       </div>
 
@@ -462,7 +680,7 @@
       </div>
     </section>
 
-    <!-- ==================== 2. HISOB TO'LDIRISH ==================== -->
+    <!-- ==================== 2. HISOB TO'LDIRISH (SAHIY PLASTIK KARTA VIDJETI) ==================== -->
     <section id="view-deposit" class="hidden">
       <div class="card-soft" style="display:flex;justify-content:space-between;align-items:center;">
         <div>
@@ -472,41 +690,89 @@
         <span class="st-pill ok">Yagona balans</span>
       </div>
 
-      <div id="dep-shortfall-note" class="shortfall-inline hidden"></div>
-
       <div id="dep-form-card" class="card">
-        <div class="lbl">To'ldirish summasi (so'm)</div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <button class="tile" onclick="setDepAmt(15000)"><div class="tile-main">15,000</div></button>
-          <button class="tile" onclick="setDepAmt(30000)"><div class="tile-main">30,000</div></button>
+        <div class="lbl">To'ldirish summasi</div>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <button class="tile" onclick="setDepAmt(10000)"><div class="tile-main">10,000</div></button>
+          <button class="tile" onclick="setDepAmt(25000)"><div class="tile-main">25,000</div></button>
           <button class="tile" onclick="setDepAmt(50000)"><div class="tile-main">50,000</div></button>
           <button class="tile" onclick="setDepAmt(100000)"><div class="tile-main">100,000</div></button>
+          <button class="tile" onclick="setDepAmt(200000)"><div class="tile-main">200,000</div></button>
+          <button class="tile" onclick="setDepAmt(500000)"><div class="tile-main">500,000</div></button>
         </div>
-        <input id="dep-amt" class="inp" type="number" min="1000" step="1000" placeholder="Masalan: 15000" style="margin-bottom:12px;" />
+        <div class="dep-input-wrap">
+          <input id="dep-amt" class="inp" type="number" min="1000" max="10000000" step="1000" placeholder="Masalan: 15000" />
+          <span class="dep-input-sfx">so'm</span>
+        </div>
         <button id="btn-create-dep" class="btn btn-primary" onclick="createDeposit()">To'lov cheki yaratish</button>
       </div>
 
-      <div id="dep-active-card" class="hidden">
-        <div class="bank-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:0.85;">
-            <span>Karta raqami (nusxalash uchun bosing)</span>
-            <span id="dep-timer" style="font-weight:800;color:#fbbf24;">05:00</span>
+      <div id="dep-active-card" class="card hidden">
+        <!-- Yuqori qator -->
+        <div class="rc-top-row">
+          <div>
+            <div class="rc-top-title">Kartaga to'lov</div>
+            <div class="rc-top-id">To'lov raqami: <span id="rc-order-id-lbl">#ORD-0000</span></div>
           </div>
-          <div id="dep-card-num" class="card-num-big" onclick="copyText(this.innerText.replace(/\s+/g,''))">0000 0000 0000 0000</div>
-          <div id="dep-card-holder" style="font-size:12.5px;opacity:0.85;">-</div>
+          <button class="rc-refresh-btn" onclick="checkOrderStatusManual()" title="Holatni yangilash">
+            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          </button>
         </div>
 
-        <div class="card">
-          <div class="lbl">Aynan shu aniq summani o'tkazing</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <span id="dep-exact-amt" style="font-size:22px;font-weight:900;color:var(--text);font-variant-numeric:tabular-nums;">0 so'm</span>
-            <button class="self-btn" onclick="copyText(String(state.activeDeposit?.unique_amount || ''))">Nusxalash</button>
+        <!-- Haqiqiy Plastik Karta Vidjeti (Sahiy dizayni) -->
+        <div class="bank-card">
+          <div class="bc-top">
+            <span id="rc-card-net" class="bc-net-pill">HUMO</span>
+            <span class="bc-bank-lbl">BANK KARTASI</span>
           </div>
-          <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
-            O'tkazma tushishi bilan balansingiz avtomatik to'ldiriladi.
+
+          <div class="bc-chip-row">
+            <div class="bc-chip">
+              <div class="bc-chip-inner"><div></div><div></div></div>
+            </div>
           </div>
-          <button class="btn btn-danger" onclick="cancelDeposit()">Chekni bekor qilish</button>
+
+          <div class="bc-num-row">
+            <span id="dep-card-num" class="bank-num" onclick="copyText(this.innerText.replace(/\s+/g,''))">---- ---- ---- ----</span>
+            <button class="bc-copy-btn" onclick="copyText(document.getElementById('dep-card-num').innerText.replace(/\s+/g,''))" title="Karta raqamini nusxalash">
+              <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            </button>
+          </div>
+
+          <div class="bc-holder-row">
+            <span id="dep-card-holder" class="bank-holder">---</span>
+          </div>
         </div>
+
+        <!-- Noyob Summa, Raqamli Taymer va Jonli Holat -->
+        <div class="rc-pay-section">
+          <div class="rc-micro-title">ANALOGSIZ ANIQ TO'LOV SUMMASI</div>
+
+          <div class="rc-amt-wrap">
+            <div class="rc-amt-capsule">
+              <span id="dep-exact-amt" class="amt-big" onclick="copyText(String(state.activeDeposit?.unique_amount || ''))">0 so'm</span>
+              <button class="rc-amt-copy" onclick="copyText(String(state.activeDeposit?.unique_amount || ''))" title="Summani nusxalash">
+                <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="dep-timer" class="rc-digital-timer">05 : 00</div>
+
+          <div class="prog-track"><div id="dep-prog-bar" class="prog-fill"></div></div>
+
+          <div class="amt-warn">
+            <span style="font-size:14px;flex-shrink:0;">⚠️</span>
+            <div>Aynan <b id="dep-warn-amt">0 so'm</b> yuboring. Boshqa summa yuborsangiz — hatto 1 so'm farq bo'lsa ham — pul avtomatik hisobingizga tushmaydi.</div>
+          </div>
+
+          <div id="dep-status" class="status-pill">
+            <span class="ping-dot"></span>
+            <span id="dep-status-txt">To'lov kutilmoqda...</span>
+          </div>
+        </div>
+
+        <button class="btn btn-danger" onclick="cancelDeposit()">Chekni bekor qilish</button>
       </div>
     </section>
 
@@ -517,25 +783,38 @@
         <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">
           Do'stingizni taklif qiling va birinchi xarididan bonus oling.
         </div>
-        <div class="grid-2" style="margin-bottom:10px;">
-          <div class="card-soft" style="margin:0;text-align:center;padding:10px;">
-            <div class="lbl" style="margin-bottom:2px;">Do'stlar</div>
-            <b id="ref-cnt" style="font-size:17px;color:var(--text);">0</b>
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div class="card-soft" style="margin:0;text-align:center;padding:10px 6px;">
+            <div class="lbl" style="margin-bottom:2px;">Buyurtma</div>
+            <b id="prof-ord-cnt" style="font-size:16px;color:var(--text);">0</b>
           </div>
-          <div class="card-soft" style="margin:0;text-align:center;padding:10px;">
+          <div class="card-soft" style="margin:0;text-align:center;padding:10px 6px;">
+            <div class="lbl" style="margin-bottom:2px;">Do'stlar</div>
+            <b id="ref-cnt" style="font-size:16px;color:var(--text);">0</b>
+          </div>
+          <div class="card-soft" style="margin:0;text-align:center;padding:10px 6px;">
             <div class="lbl" style="margin-bottom:2px;">Daromad</div>
-            <b id="ref-earn" style="font-size:17px;color:var(--text);">0 so'm</b>
+            <b id="ref-earn" style="font-size:14px;color:var(--text);">0 so'm</b>
           </div>
         </div>
         <button class="btn btn-soft" onclick="copyReferral()">Referal havolani nusxalash</button>
       </div>
 
-      <div class="card">
-        <div class="lbl">Qo'llab-quvvatlash</div>
+      <div class="card" style="display:flex;flex-direction:column;gap:8px;">
+        <div class="lbl" style="margin-bottom:2px;">Qo'llab-quvvatlash</div>
         <button class="btn btn-primary" onclick="openSupport()">Admin bilan bog'lanish</button>
+        <button id="btn-proof" class="btn btn-soft hidden" onclick="openProofChannel()">Rasmiy cheklar kanali</button>
       </div>
 
       <div class="lbl" style="margin:14px 2px 8px;">Buyurtmalar tarixi</div>
+      <div class="chips">
+        <button class="chip active" onclick="setOrderFilter('ALL', this)">Barchasi</button>
+        <button class="chip" onclick="setOrderFilter('STARS', this)">Stars</button>
+        <button class="chip" onclick="setOrderFilter('PREMIUM', this)">Premium</button>
+        <button class="chip" onclick="setOrderFilter('GIFT', this)">Gift</button>
+        <button class="chip" onclick="setOrderFilter('NUMBER', this)">Nomer</button>
+        <button class="chip" onclick="setOrderFilter('DEPOSIT', this)">To'lov</button>
+      </div>
       <div id="orders-list"></div>
     </section>
   </main>
@@ -570,14 +849,17 @@
       username: '',
       balance: 0,
       prices: { star_price: 220, premium_1m: 45000, premium_3m: 155000, premium_6m: 215000, premium_12m: 380000 },
-      brand: { name: 'Uzmfz Premium', support: '', bot: '' },
+      brand: { name: 'Uzmfz Premium', support: '', proof_channel: '', bot: '' },
       refStats: { total_referrals: 0, total_earned: 0, ref_link: '' },
       orders: [],
       numberOrders: [],
       countries: [],
       gifts: [],
+      recMode: { stars: 'self', prem: 'self', gift: 'self' },
+      giftHideName: false,
       selectedPremMonths: 3,
       selectedGift: null,
+      orderFilter: 'ALL',
       activeDeposit: null,
       depTimerId: null,
       numPollId: null,
@@ -593,17 +875,26 @@
     function fmtSum(n) { return Math.round(Number(n || 0)).toLocaleString('uz-UZ') + " so'm"; }
     function fmtCard(c) { return String(c || '').replace(/\s+/g, '').replace(/(.{4})/g, '$1 ').trim(); }
 
+    function detectCardNetwork(cardNum) {
+      const clean = String(cardNum || '').replace(/\D+/g, '');
+      if (clean.startsWith('9860')) return 'HUMO';
+      if (clean.startsWith('8600') || clean.startsWith('5614')) return 'UZCARD';
+      if (clean.startsWith('4')) return 'VISA';
+      if (clean.startsWith('5')) return 'MASTERCARD';
+      return 'UZCARD / HUMO';
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.innerText = msg;
       el.classList.remove('hidden');
       clearTimeout(window._tt);
-      window._tt = setTimeout(() => el.classList.add('hidden'), 2600);
+      window._tt = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
-    function copyText(txt) {
+    function copyText(txt, customMsg) {
       if (!txt) return;
-      navigator.clipboard?.writeText(txt).then(() => showToast('Nusxalandi')).catch(() => showToast(txt));
+      navigator.clipboard?.writeText(txt).then(() => showToast(customMsg || 'Nusxalandi')).catch(() => showToast(txt));
     }
 
     function apiFetch(url, opts = {}) {
@@ -652,37 +943,8 @@
         document.getElementById(`view-${k}`).classList.toggle('hidden', k !== n);
         document.getElementById(`nav-${k}`).classList.toggle('active', k === n);
       });
-      if (n !== 'deposit') {
-        document.getElementById('dep-shortfall-note').classList.add('hidden');
-      }
-      if (n === 'profile') loadUserInfo();
+      if (n === 'profile') loadUserInfo(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function goTopupShortfall(missingAmt, label = '') {
-      const amt = Math.max(1000, Math.ceil(Number(missingAmt || 0)));
-      switchNav('deposit');
-      document.getElementById('dep-amt').value = amt;
-      const note = document.getElementById('dep-shortfall-note');
-      const title = label ? `${escapeHtml(label)} uchun yetishmayotgan summa` : 'Yetishmayotgan summa';
-      note.innerHTML = `<span>${title}: <b>${escapeHtml(fmtSum(amt))}</b></span>`;
-      note.classList.remove('hidden');
-    }
-
-    function renderInlineShortfall(elId, priceUzs, label) {
-      const el = document.getElementById(elId);
-      if (!el) return;
-      if (priceUzs > 0 && state.balance < priceUzs) {
-        const missing = Math.max(1000, priceUzs - state.balance);
-        el.innerHTML = `
-          <span>Yetishmayotgan summa: <b>${escapeHtml(fmtSum(missing))}</b></span>
-          <button class="shortfall-link" onclick="goTopupShortfall(${missing}, '${escapeHtml(label)}')">To'ldirish</button>
-        `;
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
-        el.innerHTML = '';
-      }
     }
 
     function switchProduct(p) {
@@ -694,12 +956,42 @@
       if (p === 'numbers') loadNumbers(false);
     }
 
-    function fillSelf(inputId) {
-      if (state.username) {
-        document.getElementById(inputId).value = '@' + state.username;
-      } else {
-        showToast("Telegram username sozlanmagan");
+    function setRec(kind, mode) {
+      state.recMode[kind] = mode;
+      document.getElementById(`${kind}-rec-self`).classList.toggle('active', mode === 'self');
+      document.getElementById(`${kind}-rec-other`).classList.toggle('active', mode === 'other');
+      document.getElementById(`${kind}-other-box`).classList.toggle('hidden', mode === 'self');
+    }
+
+    function getTargetUsername(kind) {
+      if (state.recMode[kind] === 'self') {
+        if (!state.username) {
+          showToast("Profilingizda @username yo'q — «Boshqaga» orqali kiriting");
+          setRec(kind, 'other');
+          return '';
+        }
+        return state.username.replace(/^@/, '');
       }
+      const inpId = kind === 'stars' ? 'stars-user' : (kind === 'prem' ? 'prem-user' : 'gift-user');
+      const v = (document.getElementById(inpId).value || '').trim().replace(/^@/, '');
+      if (v.length < 3) {
+        showToast("Qabul qiluvchi @username ni kiriting");
+        return '';
+      }
+      return v;
+    }
+
+    // Avtomatik to'lov cheki yaratib Hisob (Plastik karta) sahifasiga o'tish
+    async function startInstantDeposit(requiredAmt) {
+      const amt = Math.max(1000, Math.ceil(Number(requiredAmt || 0)));
+      switchNav('deposit');
+      if (state.activeDeposit) {
+        renderDepositUI();
+        showToast("Sizda faol to'lov cheki bor — avval uni to'lang yoki bekor qiling");
+        return;
+      }
+      document.getElementById('dep-amt').value = amt;
+      await createDeposit(amt);
     }
 
     // ==================== STARS ====================
@@ -710,25 +1002,35 @@
       updateStarsSummary();
     }
 
+    function onCustomStarsInput() {
+      const q = parseInt(document.getElementById('stars-qty').value || '0', 10);
+      document.querySelectorAll('#sec-stars .tile').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.stars) === q);
+      });
+      updateStarsSummary();
+    }
+
     function updateStarsSummary() {
       const q = Math.max(0, parseInt(document.getElementById('stars-qty').value || '0', 10));
-      const total = q * state.prices.star_price;
-      document.getElementById('stars-total').innerText = fmtSum(total);
+      const sp = Number(state.prices.star_price || 220);
+      document.getElementById('star-rate-lbl').innerText = `1 ⭐️ = ${sp.toLocaleString('uz-UZ')} so'm`;
+      document.getElementById('stars-total').innerText = fmtSum(q * sp);
       [50, 100, 250, 500, 1000, 2500].forEach(n => {
         const el = document.getElementById(`sp-${n}`);
-        if (el) el.innerText = fmtSum(n * state.prices.star_price);
+        if (el) el.innerText = fmtSum(n * sp);
       });
-      renderInlineShortfall('stars-shortfall', total, `${q} Stars`);
     }
 
     async function buyStars() {
-      const target = (document.getElementById('stars-user').value || '').trim().replace(/^@/, '');
+      const target = getTargetUsername('stars');
+      if (!target) return;
       const qty = parseInt(document.getElementById('stars-qty').value || '0', 10);
-      if (target.length < 3) { showToast("@username kiriting"); return; }
-      if (qty < 50 || qty > 10000) { showToast("50 dan 10,000 gacha kiriting"); return; }
-      const total = qty * state.prices.star_price;
+      if (qty < 50 || qty > 50000) { showToast("50 dan 50,000 gacha kiriting"); return; }
+      const total = qty * Number(state.prices.star_price || 220);
+
       if (state.balance < total) {
-        goTopupShortfall(total - state.balance, `${qty} Stars`);
+        const missing = Math.max(1000, total - state.balance);
+        await startInstantDeposit(missing);
         return;
       }
 
@@ -743,9 +1045,9 @@
         const d = await r.json();
         if (d.success) {
           showToast(d.message || "Stars yuborildi!");
-          loadUserInfo();
+          loadUserInfo(false);
         } else if (d.error === 'insufficient_balance') {
-          goTopupShortfall(d.missing || (total - state.balance), `${qty} Stars`);
+          await startInstantDeposit(d.missing || (total - state.balance));
         } else showToast(d.error || 'Xatolik');
       } catch (e) { showToast('Aloqa xatosi'); }
       finally { btn.disabled = false; btn.innerText = 'Stars sotib olish'; }
@@ -765,20 +1067,21 @@
         const el = document.getElementById(`pp-${m}`);
         if (el) el.innerText = fmtSum(map[m]);
       });
-      const total = map[state.selectedPremMonths] || 0;
-      document.getElementById('prem-total').innerText = fmtSum(total);
-      renderInlineShortfall('prem-shortfall', total, `${state.selectedPremMonths} oy Premium`);
+      document.getElementById('prem-total').innerText = fmtSum(map[state.selectedPremMonths] || 0);
     }
 
     async function buyPremium() {
-      const target = (document.getElementById('prem-user').value || '').trim().replace(/^@/, '');
-      if (target.length < 3) { showToast("@username kiriting"); return; }
+      const target = getTargetUsername('prem');
+      if (!target) return;
       const map = { 1: state.prices.premium_1m, 3: state.prices.premium_3m, 6: state.prices.premium_6m, 12: state.prices.premium_12m };
-      const total = map[state.selectedPremMonths] || 0;
+      const total = Number(map[state.selectedPremMonths] || 0);
+
       if (state.balance < total) {
-        goTopupShortfall(total - state.balance, `${state.selectedPremMonths} oy Premium`);
+        const missing = Math.max(1000, total - state.balance);
+        await startInstantDeposit(missing);
         return;
       }
+
       const btn = document.getElementById('btn-buy-prem');
       btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
       try {
@@ -788,15 +1091,21 @@
           body: JSON.stringify({ user_id: state.userId, target_username: target, months: state.selectedPremMonths }),
         });
         const d = await r.json();
-        if (d.success) { showToast(d.message || "Premium buyurtmasi qabul qilindi!"); loadUserInfo(); }
+        if (d.success) { showToast(d.message || "Premium buyurtmasi qabul qilindi!"); loadUserInfo(false); }
         else if (d.error === 'insufficient_balance') {
-          goTopupShortfall(d.missing || (total - state.balance), `${state.selectedPremMonths} oy Premium`);
+          await startInstantDeposit(d.missing || (total - state.balance));
         } else showToast(d.error || 'Xatolik');
       } catch (e) { showToast('Aloqa xatosi'); }
       finally { btn.disabled = false; btn.innerText = 'Premium sotib olish'; }
     }
 
     // ==================== GIFTS ====================
+    function setGiftAnon(isAnon) {
+      state.giftHideName = !!isAnon;
+      document.getElementById('gift-vis-open').classList.toggle('active', !state.giftHideName);
+      document.getElementById('gift-vis-anon').classList.toggle('active', state.giftHideName);
+    }
+
     async function loadGifts() {
       const api = await ensureApiUrl();
       if (!api) return;
@@ -827,9 +1136,7 @@
           </div>
         `;
       }).join('');
-      const total = Number(state.selectedGift?.price_uzs || 0);
-      document.getElementById('gift-total').innerText = fmtSum(total);
-      renderInlineShortfall('gift-shortfall', total, state.selectedGift?.title || "Sovg'a");
+      document.getElementById('gift-total').innerText = fmtSum(state.selectedGift?.price_uzs || 0);
     }
 
     function pickGift(gid) {
@@ -838,27 +1145,36 @@
     }
 
     async function buyGift() {
-      const target = (document.getElementById('gift-user').value || '').trim().replace(/^@/, '');
-      const msg = (document.getElementById('gift-msg').value || '').trim();
-      if (target.length < 3) { showToast("@username kiriting"); return; }
+      const target = getTargetUsername('gift');
+      if (!target) return;
       if (!state.selectedGift) { showToast("Sovg'ani tanlang"); return; }
       const total = Number(state.selectedGift.price_uzs || 0);
+
       if (state.balance < total) {
-        goTopupShortfall(total - state.balance, state.selectedGift.title || "Sovg'a");
+        const missing = Math.max(1000, total - state.balance);
+        await startInstantDeposit(missing);
         return;
       }
+
+      const msg = (document.getElementById('gift-msg').value || '').trim();
       const btn = document.getElementById('btn-buy-gift');
       btn.disabled = true; btn.innerText = 'Yuborilmoqda...';
       try {
         const api = await ensureApiUrl();
         const r = await apiFetch(`${api}/api/buy_gift`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ user_id: state.userId, target_username: target, gift_id: state.selectedGift.id, message_text: msg }),
+          body: JSON.stringify({
+            user_id: state.userId,
+            target_username: target,
+            gift_id: state.selectedGift.id,
+            message_text: msg,
+            hide_name: state.giftHideName,
+          }),
         });
         const d = await r.json();
-        if (d.success) { showToast(d.message || "Sovg'a yuborildi!"); loadUserInfo(); }
+        if (d.success) { showToast(d.message || "Sovg'a yuborildi!"); loadUserInfo(false); }
         else if (d.error === 'insufficient_balance') {
-          goTopupShortfall(d.missing || (total - state.balance), state.selectedGift.title || "Sovg'a");
+          await startInstantDeposit(d.missing || (total - state.balance));
         } else showToast(d.error || 'Xatolik');
       } catch (e) { showToast('Aloqa xatosi'); }
       finally { btn.disabled = false; btn.innerText = "Sovg'a yuborish"; }
@@ -897,7 +1213,7 @@
             <span style="font-size:13px;font-weight:700;color:var(--text);">Yetishmayotgan summa</span>
             <b style="font-size:16px;color:var(--amber);font-variant-numeric:tabular-nums;">${escapeHtml(fmtSum(missing))}</b>
           </div>
-          <button class="btn btn-amber" onclick="goTopupShortfall(${missing}, '${escapeHtml(sf.name)} nomeri')">
+          <button class="btn btn-amber" onclick="startInstantDeposit(${missing})">
             Yetishmayotgan summani to'ldirish (${escapeHtml(fmtSum(missing))})
           </button>
         </div>
@@ -1036,7 +1352,7 @@
         const d = await r.json();
         if (d.success && d.order) {
           showToast(`Raqam olindi: ${d.order.phone_number}`);
-          await loadUserInfo();
+          await loadUserInfo(false);
           await loadNumbers(false);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         } else if (d.error_code === 'insufficient_balance') {
@@ -1052,14 +1368,14 @@
       }
     }
 
-    // ==================== DEPOSIT ====================
+    // ==================== DEPOSIT (PLASTIK KARTA VIDJETI) ====================
     function setDepAmt(v) { document.getElementById('dep-amt').value = v; }
 
-    async function createDeposit() {
-      const amt = parseInt(document.getElementById('dep-amt').value || '0', 10);
+    async function createDeposit(overrideAmt = null) {
+      const amt = overrideAmt !== null ? parseInt(overrideAmt, 10) : parseInt(document.getElementById('dep-amt').value || '0', 10);
       if (amt < 1000) { showToast("Minimal summa: 1,000 so'm"); return; }
       const btn = document.getElementById('btn-create-dep');
-      btn.disabled = true; btn.innerText = 'Yaratilmoqda...';
+      btn.disabled = true; btn.innerText = 'Chek yaratilmoqda...';
       try {
         const api = await ensureApiUrl();
         const r = await apiFetch(`${api}/api/create_deposit`, {
@@ -1069,12 +1385,46 @@
         const d = await r.json();
         if (d.success) {
           state.activeDeposit = d;
-          document.getElementById('dep-shortfall-note').classList.add('hidden');
           renderDepositUI();
-          showToast("To'lov cheki yaratildi");
+          showToast(`To'lov cheki yaratildi: ${fmtSum(d.unique_amount)}`);
         } else showToast(d.error || 'Xatolik');
       } catch (e) { showToast('Aloqa xatosi'); }
       finally { btn.disabled = false; btn.innerText = "To'lov cheki yaratish"; }
+    }
+
+    async function checkOrderStatusManual() {
+      if (!state.activeDeposit) return;
+      showToast('Holat tekshirilmoqda...');
+      await pollDepositOnce(true);
+    }
+
+    async function pollDepositOnce(manual = false) {
+      const dep = state.activeDeposit;
+      if (!dep) return;
+      try {
+        const api = await ensureApiUrl();
+        const r = await apiFetch(`${api}/api/check_order?user_id=${state.userId}&order_id=${dep.order_id}&_t=${Date.now()}`);
+        const d = await r.json();
+        if (d.status === 'COMPLETED') {
+          clearInterval(state.depTimerId);
+          const stBox = document.getElementById('dep-status');
+          stBox.className = 'status-pill paid';
+          document.getElementById('dep-status-txt').innerText = "Hisobingiz to'ldirildi!";
+          showToast("To'lov qabul qilindi! Balansingiz to'ldirildi");
+          setTimeout(() => {
+            state.activeDeposit = null;
+            renderDepositUI();
+            loadUserInfo(false);
+          }, 1500);
+        } else if (d.status === 'EXPIRED' || d.status === 'CANCELLED') {
+          clearInterval(state.depTimerId);
+          state.activeDeposit = null;
+          renderDepositUI();
+          showToast(d.status === 'EXPIRED' ? "Chek muddati tugadi" : "Chek bekor qilindi");
+        } else if (manual) {
+          showToast("To'lov hali kelib tushmadi");
+        }
+      } catch (e) {}
     }
 
     async function cancelDeposit() {
@@ -1085,6 +1435,7 @@
         body: JSON.stringify({ user_id: state.userId, order_id: state.activeDeposit.order_id }),
       });
       if ((await r.json()).success) {
+        clearInterval(state.depTimerId);
         state.activeDeposit = null;
         renderDepositUI();
         showToast('Chek bekor qilindi');
@@ -1094,40 +1445,45 @@
     function renderDepositUI() {
       clearInterval(state.depTimerId);
       const dep = state.activeDeposit;
+      const banner = document.getElementById('active-dep-banner');
       document.getElementById('dep-form-card').classList.toggle('hidden', !!dep);
       document.getElementById('dep-active-card').classList.toggle('hidden', !dep);
+      banner.classList.toggle('hidden', !dep);
       if (!dep) return;
 
+      document.getElementById('rc-order-id-lbl').innerText = `#ORD-${dep.order_id}`;
+      document.getElementById('rc-card-net').innerText = detectCardNetwork(dep.card);
       document.getElementById('dep-card-num').innerText = fmtCard(dep.card);
-      document.getElementById('dep-card-holder').innerText = dep.holder || '-';
-      document.getElementById('dep-exact-amt').innerText = fmtSum(dep.unique_amount);
+      document.getElementById('dep-card-holder').innerText = (dep.holder || '-').toUpperCase();
+      const exactStr = fmtSum(dep.unique_amount);
+      document.getElementById('dep-exact-amt').innerText = exactStr;
+      document.getElementById('dep-warn-amt').innerText = exactStr;
+      document.getElementById('banner-dep-title').innerText = `Faol to'lov cheki #${dep.order_id}`;
 
-      let rem = Number(dep.remaining_seconds || 300);
-      const tick = async () => {
+      const stBox = document.getElementById('dep-status');
+      stBox.className = 'status-pill';
+      document.getElementById('dep-status-txt').innerText = "To'lov kutilmoqda...";
+
+      const totalSec = Math.max(60, Number(dep.total_seconds || 300));
+      let rem = Math.max(0, Number(dep.remaining_seconds ?? totalSec));
+      const timerEl = document.getElementById('dep-timer');
+      const progEl = document.getElementById('dep-prog-bar');
+
+      const tick = () => {
         const m = String(Math.floor(rem / 60)).padStart(2, '0');
         const s = String(rem % 60).padStart(2, '0');
-        document.getElementById('dep-timer').innerText = `${m}:${s}`;
-        if (rem % 5 === 0 && state.activeDeposit) {
-          try {
-            const api = await ensureApiUrl();
-            const r = await apiFetch(`${api}/api/check_order?user_id=${state.userId}&order_id=${dep.order_id}`);
-            const d = await r.json();
-            if (d.status === 'COMPLETED') {
-              clearInterval(state.depTimerId);
-              state.activeDeposit = null;
-              renderDepositUI();
-              showToast("Hisobingiz to'ldirildi!");
-              loadUserInfo();
-              return;
-            } else if (d.status === 'EXPIRED' || d.status === 'CANCELLED') {
-              clearInterval(state.depTimerId);
-              state.activeDeposit = null;
-              renderDepositUI();
-              return;
-            }
-          } catch (e) {}
+        timerEl.innerText = `${m} : ${s}`;
+        timerEl.style.color = rem <= 20 ? 'var(--red)' : (rem <= 60 ? 'var(--amber)' : 'var(--green)');
+        progEl.style.width = `${Math.max(0, Math.min(100, (rem / totalSec) * 100))}%`;
+        document.getElementById('banner-dep-sub').innerText = `${exactStr} · ${m}:${s}`;
+
+        if (rem > 0 && rem % 5 === 0) pollDepositOnce(false);
+        if (rem <= 0) {
+          clearInterval(state.depTimerId);
+          state.activeDeposit = null;
+          renderDepositUI();
+          return;
         }
-        if (rem <= 0) { clearInterval(state.depTimerId); state.activeDeposit = null; renderDepositUI(); }
         rem -= 1;
       };
       tick();
@@ -1135,6 +1491,13 @@
     }
 
     // ==================== PROFILE & ORDERS ====================
+    function setOrderFilter(f, btn) {
+      state.orderFilter = f;
+      document.querySelectorAll('#view-profile .chip').forEach(el => el.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderOrders();
+    }
+
     function renderOrders() {
       const box = document.getElementById('orders-list');
       const combined = [];
@@ -1151,12 +1514,14 @@
         amount: o.amount, status: o.status, code: '',
       }));
       combined.sort((a, b) => b.ts - a.ts);
+      document.getElementById('prof-ord-cnt').innerText = combined.length;
 
-      if (!combined.length) {
-        box.innerHTML = '<div class="card-soft" style="text-align:center;color:var(--muted);padding:24px;">Buyurtmalar tarixi bo‘sh</div>';
+      const filtered = state.orderFilter === 'ALL' ? combined : combined.filter(x => x.kind === state.orderFilter);
+      if (!filtered.length) {
+        box.innerHTML = '<div class="card-soft" style="text-align:center;color:var(--muted);padding:24px;">Buyurtmalar topilmadi</div>';
         return;
       }
-      box.innerHTML = combined.slice(0, 30).map(item => {
+      box.innerHTML = filtered.slice(0, 30).map(item => {
         const cls = item.status === 'COMPLETED' ? 'ok' : (['PENDING', 'PROCESSING', 'WAITING_CODE'].includes(item.status) ? 'wait' : 'err');
         const stMap = { COMPLETED: 'Bajarildi', WAITING_CODE: 'Kod kutilmoqda', PENDING: 'Kutilmoqda', PROCESSING: 'Jarayonda', EXPIRED: 'Muddati tugadi', REFUNDED: 'Qaytarildi', CANCELLED: 'Bekor', FAILED: 'Xato' };
         return `
@@ -1176,7 +1541,7 @@
 
     function copyReferral() {
       const link = state.refStats.ref_link || (state.brand.bot ? `https://t.me/${state.brand.bot}?start=ref_${state.userId}` : '');
-      if (link) copyText(link);
+      if (link) copyText(link, 'Referal havola nusxalandi');
     }
 
     function openSupport() {
@@ -1187,7 +1552,15 @@
       else window.open(u, '_blank');
     }
 
-    async function loadUserInfo() {
+    function openProofChannel() {
+      const p = (state.brand.proof_channel || '').replace(/^@/, '');
+      if (!p) return;
+      const u = `https://t.me/${p}`;
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(u);
+      else window.open(u, '_blank');
+    }
+
+    async function loadUserInfo(manual = false) {
       const api = await ensureApiUrl();
       if (!api || !state.userId) return;
       try {
@@ -1208,12 +1581,14 @@
         document.getElementById('dep-bal').innerText = fmtSum(state.balance);
         document.getElementById('ref-cnt').innerText = Number(state.refStats.total_referrals || 0);
         document.getElementById('ref-earn').innerText = fmtSum(state.refStats.total_earned || 0);
+        document.getElementById('btn-proof').classList.toggle('hidden', !state.brand.proof_channel);
 
         updateStarsSummary();
         updatePremSummary();
         renderNumberShortfall();
         renderDepositUI();
         renderOrders();
+        if (manual) showToast('Yangilandi');
       } catch (e) {}
     }
 
@@ -1238,7 +1613,7 @@
       const tab = urlParams.get('tab');
       if (['stars', 'premium', 'gift', 'numbers'].includes(tab)) switchProduct(tab);
       await ensureApiUrl();
-      await loadUserInfo();
+      await loadUserInfo(false);
     });
   </script>
 </body>
