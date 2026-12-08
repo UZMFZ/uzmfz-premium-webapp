@@ -1562,12 +1562,14 @@
         const r = await apiFetch(`${api}/api/numbers?user_id=${state.userId}&_t=${Date.now()}`);
         const d = await r.json();
         if (d.success) {
+          state.numbersEnabled = d.enabled !== false;
+          state.numbersProviderDown = !!d.provider_down;
           state.countries = d.countries || [];
           state.numberOrders = d.orders || [];
           renderNumberShortfall();
           renderActiveNumber();
           renderCountries();
-          if (manual) showToast('Yangilandi');
+          if (manual) showToast(state.numbersProviderDown ? 'Server vaqtincha texnik ishda' : 'Yangilandi');
         }
       } catch (e) {}
     }
@@ -1643,6 +1645,23 @@
 
     function renderCountries() {
       const box = document.getElementById('num-countries');
+      if (state.numbersEnabled === false) {
+        box.innerHTML = '<div class="card-soft" style="text-align:center;color:var(--muted);padding:24px;">Virtual nomerlar bo\'limi vaqtincha o\'chirilgan.</div>';
+        return;
+      }
+      if (state.numbersProviderDown && !state.countries.length) {
+        box.innerHTML = `
+          <div class="shortfall-card" style="text-align:center;">
+            <div style="font-size:26px;margin-bottom:6px;">🛠</div>
+            <div style="font-size:14.5px;font-weight:800;color:var(--amber);">Virtual nomerlar serveri vaqtincha texnik ishda</div>
+            <div style="font-size:12.5px;color:var(--muted);margin:6px 0 12px;line-height:1.45;">
+              Nomerlar yetkazib beruvchi serverda texnik ishlar olib borilmoqda. Birozdan so'ng qayta urinib ko'ring.
+            </div>
+            <button class="btn btn-amber" onclick="loadNumbers(true)">Qayta tekshirish</button>
+          </div>
+        `;
+        return;
+      }
       const q = (document.getElementById('num-search').value || '').trim().toLowerCase();
       const list = state.countries.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
       if (!list.length) {
