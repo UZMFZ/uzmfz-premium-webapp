@@ -408,8 +408,9 @@
     }
     .bank-num {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 17px; font-weight: 900; letter-spacing: 1.4px; color: #ffffff;
+      font-size: clamp(13.5px, 4.1vw, 17px); font-weight: 900; letter-spacing: 0.9px; color: #ffffff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.22); cursor: pointer;
+      white-space: nowrap; min-width: 0;
     }
     .bc-copy-btn {
       width: 34px; height: 34px; border-radius: 11px;
@@ -821,15 +822,15 @@
       <div id="dep-form-card" class="card">
         <div class="lbl">To'ldirish summasi</div>
         <div class="grid-3" style="margin-bottom:10px;">
-          <button class="tile" onclick="setDepAmt(10000)"><div class="tile-main">10,000</div></button>
-          <button class="tile" onclick="setDepAmt(25000)"><div class="tile-main">25,000</div></button>
-          <button class="tile" onclick="setDepAmt(50000)"><div class="tile-main">50,000</div></button>
-          <button class="tile" onclick="setDepAmt(100000)"><div class="tile-main">100,000</div></button>
-          <button class="tile" onclick="setDepAmt(200000)"><div class="tile-main">200,000</div></button>
-          <button class="tile" onclick="setDepAmt(500000)"><div class="tile-main">500,000</div></button>
+          <button class="tile active" data-dep="10000" onclick="setDepAmt(10000, this)"><div class="tile-main">10,000</div></button>
+          <button class="tile" data-dep="25000" onclick="setDepAmt(25000, this)"><div class="tile-main">25,000</div></button>
+          <button class="tile" data-dep="50000" onclick="setDepAmt(50000, this)"><div class="tile-main">50,000</div></button>
+          <button class="tile" data-dep="100000" onclick="setDepAmt(100000, this)"><div class="tile-main">100,000</div></button>
+          <button class="tile" data-dep="200000" onclick="setDepAmt(200000, this)"><div class="tile-main">200,000</div></button>
+          <button class="tile" data-dep="500000" onclick="setDepAmt(500000, this)"><div class="tile-main">500,000</div></button>
         </div>
         <div class="dep-input-wrap">
-          <input id="dep-amt" class="inp" type="number" min="1000" max="10000000" step="1000" placeholder="Masalan: 15000" />
+          <input id="dep-amt" class="inp" type="number" min="1000" max="10000000" step="1000" value="10000" placeholder="Masalan: 15000" oninput="onDepAmtInput()" />
           <span class="dep-input-sfx">so'm</span>
         </div>
         <button id="btn-create-dep" class="btn btn-primary" onclick="createDeposit()">To'lov cheki yaratish</button>
@@ -874,7 +875,7 @@
 
         <!-- Noyob Summa, Raqamli Taymer va Jonli Holat -->
         <div class="rc-pay-section">
-          <div class="rc-micro-title">ANALOGSIZ ANIQ TO'LOV SUMMASI</div>
+          <div class="rc-micro-title">TO'LOV SUMMASI</div>
 
           <div class="rc-amt-wrap">
             <div class="rc-amt-capsule">
@@ -997,6 +998,7 @@
       selectedPremMonths: 3,
       selectedGift: null,
       orderFilter: 'ALL',
+      currentNav: 'shop',
       activeDeposit: null,
       depTimerId: null,
       numPollId: null,
@@ -1076,11 +1078,15 @@
     function toggleTheme() { applyTheme(!document.documentElement.classList.contains('dark')); }
 
     function switchNav(n) {
+      state.currentNav = n;
       ['shop', 'deposit', 'profile'].forEach(k => {
         document.getElementById(`view-${k}`).classList.toggle('hidden', k !== n);
         document.getElementById(`nav-${k}`).classList.toggle('active', k === n);
       });
-      if (n === 'profile') loadUserInfo(false);
+      // Hisob sahifasining o'zida dublikat banner ko'rinmasin
+      const banner = document.getElementById('active-dep-banner');
+      if (banner) banner.classList.toggle('hidden', !state.activeDeposit || n === 'deposit');
+      if (n === 'deposit' || n === 'profile') loadUserInfo(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1122,12 +1128,14 @@
     async function startInstantDeposit(requiredAmt) {
       const amt = Math.max(1000, Math.ceil(Number(requiredAmt || 0)));
       switchNav('deposit');
+      // Avval serverdan Botda ochilgan faol chek bor-yo'qligini sinxron tekshiramiz
+      await loadUserInfo(false);
       if (state.activeDeposit) {
         renderDepositUI();
         showToast("Sizda faol to'lov cheki bor — avval uni to'lang yoki bekor qiling");
         return;
       }
-      document.getElementById('dep-amt').value = amt;
+      setDepAmt(amt);
       await createDeposit(amt);
     }
 
@@ -1506,7 +1514,19 @@
     }
 
     // ==================== DEPOSIT (PLASTIK KARTA VIDJETI) ====================
-    function setDepAmt(v) { document.getElementById('dep-amt').value = v; }
+    function setDepAmt(v, btn = null) {
+      document.getElementById('dep-amt').value = v;
+      document.querySelectorAll('#dep-form-card .tile').forEach(el => {
+        el.classList.toggle('active', btn ? el === btn : Number(el.dataset.dep) === Number(v));
+      });
+    }
+
+    function onDepAmtInput() {
+      const v = parseInt(document.getElementById('dep-amt').value || '0', 10);
+      document.querySelectorAll('#dep-form-card .tile').forEach(el => {
+        el.classList.toggle('active', Number(el.dataset.dep) === v);
+      });
+    }
 
     async function createDeposit(overrideAmt = null) {
       const amt = overrideAmt !== null ? parseInt(overrideAmt, 10) : parseInt(document.getElementById('dep-amt').value || '0', 10);
@@ -1523,7 +1543,7 @@
         if (d.success) {
           state.activeDeposit = d;
           renderDepositUI();
-          showToast(`To'lov cheki yaratildi: ${fmtSum(d.unique_amount)}`);
+          showToast(d.already_active ? `Faol to'lov cheki #${d.order_id} ochildi` : `To'lov cheki yaratildi: ${fmtSum(d.unique_amount)}`);
         } else showToast(d.error || 'Xatolik');
       } catch (e) { showToast('Aloqa xatosi'); }
       finally { btn.disabled = false; btn.innerText = "To'lov cheki yaratish"; }
@@ -1585,7 +1605,7 @@
       const banner = document.getElementById('active-dep-banner');
       document.getElementById('dep-form-card').classList.toggle('hidden', !!dep);
       document.getElementById('dep-active-card').classList.toggle('hidden', !dep);
-      banner.classList.toggle('hidden', !dep);
+      banner.classList.toggle('hidden', !dep || state.currentNav === 'deposit');
       if (!dep) return;
 
       document.getElementById('rc-order-id-lbl').innerText = `#ORD-${dep.order_id}`;
@@ -1768,9 +1788,24 @@
       updateStarsSummary();
       updatePremSummary();
       const tab = urlParams.get('tab');
-      if (['stars', 'premium', 'gift', 'numbers'].includes(tab)) switchProduct(tab);
+      if (tab === 'deposit') switchNav('deposit');
+      else if (tab === 'profile') switchNav('profile');
+      else if (['stars', 'premium', 'gift', 'numbers'].includes(tab)) switchProduct(tab);
+
       await ensureApiUrl();
       await loadUserInfo(false);
+
+      // 2-tomonlama jonli Bot <-> WebApp sinxronizatsiyasi
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadUserInfo(false);
+      });
+      window.addEventListener('focus', () => loadUserInfo(false));
+      if (tg && tg.onEvent) {
+        try { tg.onEvent('activated', () => loadUserInfo(false)); } catch (e) {}
+      }
+      setInterval(() => {
+        if (!document.hidden) loadUserInfo(false);
+      }, 8000);
     });
   </script>
 </body>
