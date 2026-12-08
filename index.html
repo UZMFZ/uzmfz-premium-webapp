@@ -1213,9 +1213,17 @@
         if (el) el.innerText = fmtSum(map[m]);
       });
       document.getElementById('prem-total').innerText = fmtSum(map[state.selectedPremMonths] || 0);
+      const btn = document.getElementById('btn-buy-prem');
+      if (btn) {
+        btn.innerText = state.selectedPremMonths === 1 ? "Admin orqali olish (1 oy)" : "Premium sotib olish";
+      }
     }
 
     async function buyPremium() {
+      if (state.selectedPremMonths === 1) {
+        openSupport();
+        return;
+      }
       const target = getTargetUsername('prem');
       if (!target) return;
       const map = { 1: state.prices.premium_1m, 3: state.prices.premium_3m, 6: state.prices.premium_6m, 12: state.prices.premium_12m };
