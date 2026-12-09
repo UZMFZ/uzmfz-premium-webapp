@@ -1611,7 +1611,10 @@
                 1. Raqamni nusxalab Telegram ilovasiga kiriting.<br/>
                 2. Kod so'raganingizdan so'ng pastdagi tugmani bosing (yoki avtomatik chiqadi).
               </div>
-              <button class="btn btn-primary" style="padding:10px;" onclick="checkNumberCode(${o.id})">Kodni tekshirish</button>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-primary" style="padding:10px;flex:1;" onclick="checkNumberCode(${o.id})">Kodni tekshirish</button>
+                ${o.provider === '5sim' ? `<button class="btn btn-danger" style="padding:10px;width:auto;padding-left:14px;padding-right:14px;" onclick="cancelNumberOrder(${o.id})">Bekor</button>` : ''}
+              </div>
             `}
           </div>
         `;
@@ -1642,6 +1645,23 @@
           showToast(d.message || 'Kod hali kelmadi, 5 soniyadan so‘ng yana bosing');
         }
       } catch (e) {}
+    }
+
+    async function cancelNumberOrder(orderId) {
+      const api = await ensureApiUrl();
+      if (!api) return;
+      try {
+        const r = await apiFetch(`${api}/api/cancel_number`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: state.userId, order_id: orderId }),
+        });
+        const d = await r.json();
+        showToast(d.message || d.error || 'Bajarildi');
+        if (d.success) {
+          await loadUserInfo(false);
+          await loadNumbers(false);
+        }
+      } catch (e) { showToast('Aloqa xatosi'); }
     }
 
     function renderCountries() {
