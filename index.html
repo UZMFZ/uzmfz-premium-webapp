@@ -681,9 +681,67 @@
     .kv:last-child { border-bottom: none; }
     .kv span:first-child { color: var(--muted); font-weight: 600; flex-shrink: 0; }
     .kv span:last-child { color: var(--text); font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Full-Screen Maintenance & Required-Channel Gate */
+    #gate-overlay {
+      position: fixed; inset: 0; z-index: 250;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px 18px;
+    }
+    .gate-card {
+      width: 100%; max-width: 390px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px; padding: 28px 20px 22px;
+      text-align: center; box-shadow: var(--shadow);
+    }
+    .gate-icon {
+      width: 74px; height: 74px; border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(239, 68, 68, 0.13);
+      border: 2.5px solid #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 34px rgba(239, 68, 68, 0.28);
+    }
+    .gate-title {
+      font-size: 19px; font-weight: 800; color: var(--text);
+      letter-spacing: -0.015em; margin-bottom: 8px;
+    }
+    .gate-msg {
+      font-size: 13.5px; color: var(--muted); line-height: 1.5;
+      margin-bottom: 18px; word-break: break-word;
+    }
+    .gate-actions { display: flex; flex-direction: column; gap: 9px; }
+
+    /* Disabled Service Notice Card */
+    .svc-off {
+      text-align: center; padding: 26px 14px;
+    }
+    .svc-off-ic {
+      width: 54px; height: 54px; border-radius: 50%;
+      margin: 0 auto 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(239, 68, 68, 0.12);
+      border: 2px solid #ef4444;
+      color: #ef4444;
+    }
+    .svc-off-title { font-size: 15.5px; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+    .svc-off-sub { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
   </style>
 </head>
 <body>
+  <!-- Full-Screen Blocking Gate (Maintenance / Required Subscription / Ban) -->
+  <div id="gate-overlay" class="hidden" role="dialog" aria-modal="true">
+    <div class="gate-card">
+      <div class="gate-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="6" x2="12" y2="14"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div id="gate-title" class="gate-title">Texnik ishlar olib borilmoqda</div>
+      <div id="gate-msg" class="gate-msg">Iltimos, birozdan so'ng qayta urinib ko'ring.</div>
+      <div id="gate-actions" class="gate-actions"></div>
+    </div>
+  </div>
   <!-- Smooth 2s Launch Splash -->
   <div id="splash" aria-hidden="true">
     <div class="sp-orb-wrap">
@@ -746,6 +804,12 @@
 
       <!-- 1A. STARS -->
       <div id="sec-stars" class="card">
+        <div id="stars-disabled" class="svc-off hidden">
+          <div class="svc-off-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="14"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+          <div class="svc-off-title">Stars xizmati vaqtincha to'xtatilgan</div>
+          <div class="svc-off-sub">Tez orada qayta ishga tushiriladi. Boshqa bo'limlardan bemalol foydalanishingiz mumkin.</div>
+        </div>
+        <div id="stars-body">
         <div class="lbl">Qabul qiluvchi</div>
         <div class="seg-2">
           <button id="stars-rec-self" class="opt-btn active" onclick="setRec('stars','self')">O'zimga</button>
@@ -775,10 +839,17 @@
           <span id="stars-total" class="sum-val">0 so'm</span>
         </div>
         <button id="btn-buy-stars" class="btn btn-primary" onclick="buyStars()">Stars sotib olish</button>
+        </div>
       </div>
 
       <!-- 1B. PREMIUM -->
       <div id="sec-premium" class="card hidden">
+        <div id="prem-disabled" class="svc-off hidden">
+          <div class="svc-off-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="14"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+          <div class="svc-off-title">Premium xizmati vaqtincha to'xtatilgan</div>
+          <div class="svc-off-sub">Tez orada qayta ishga tushiriladi. Boshqa bo'limlardan bemalol foydalanishingiz mumkin.</div>
+        </div>
+        <div id="prem-body">
         <div class="lbl">Qabul qiluvchi</div>
         <div class="seg-2">
           <button id="prem-rec-self" class="opt-btn active" onclick="setRec('prem','self')">O'zimga</button>
@@ -801,10 +872,17 @@
           <span id="prem-total" class="sum-val">0 so'm</span>
         </div>
         <button id="btn-buy-prem" class="btn btn-primary" onclick="buyPremium()">Premium sotib olish</button>
+        </div>
       </div>
 
       <!-- 1C. GIFT -->
       <div id="sec-gift" class="card hidden">
+        <div id="gift-disabled" class="svc-off hidden">
+          <div class="svc-off-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="14"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+          <div class="svc-off-title">Sovg'a (Gift) xizmati vaqtincha to'xtatilgan</div>
+          <div class="svc-off-sub">Tez orada qayta ishga tushiriladi. Boshqa bo'limlardan bemalol foydalanishingiz mumkin.</div>
+        </div>
+        <div id="gift-body">
         <div class="lbl">Qabul qiluvchi</div>
         <div class="seg-2">
           <button id="gift-rec-self" class="opt-btn active" onclick="setRec('gift','self')">O'zimga</button>
@@ -831,16 +909,24 @@
           <span id="gift-total" class="sum-val">0 so'm</span>
         </div>
         <button id="btn-buy-gift" class="btn btn-primary" onclick="buyGift()">Sovg'a yuborish</button>
+        </div>
       </div>
 
-      <!-- 1D. VIRTUAL NOMER (TG-LION) -->
+      <!-- 1D. VIRTUAL NOMER -->
       <div id="sec-numbers" class="hidden">
         <div id="num-shortfall-wrap"></div>
         <div id="active-num-wrap"></div>
 
-        <div class="inp-row" style="margin-bottom:10px;">
-          <input id="num-search" class="inp" type="text" placeholder="Davlat qidirish: Uzbekistan, USA, Turkey..." oninput="renderCountries()" />
-          <button class="self-btn" onclick="loadNumbers(true)">Yangilash</button>
+        <div id="num-controls">
+          <div class="inp-row" style="margin-bottom:8px;">
+            <input id="num-search" class="inp" type="text" placeholder="Davlat qidirish: Uzbekistan, USA, Turkey..." oninput="renderCountries()" />
+            <button class="self-btn" onclick="loadNumbers(true)">Yangilash</button>
+          </div>
+          <div class="chips" style="margin-bottom:10px;">
+            <button class="chip active" data-nsort="default" onclick="setNumSort('default', this)">Mashhur</button>
+            <button class="chip" data-nsort="cheap" onclick="setNumSort('cheap', this)">Arzon davlatlar</button>
+            <button class="chip" data-nsort="expensive" onclick="setNumSort('expensive', this)">Qimmat davlatlar</button>
+          </div>
         </div>
 
         <div id="num-countries">
@@ -1069,6 +1155,8 @@
       depTimerId: null,
       numPollId: null,
       numShortfall: null,
+      numSort: 'default',
+      services: { stars: true, premium: true, gift: true, numbers: true },
     };
 
     function escapeHtml(v) {
@@ -1664,10 +1752,25 @@
       } catch (e) { showToast('Aloqa xatosi'); }
     }
 
+    function setNumSort(mode, btn) {
+      state.numSort = mode || 'default';
+      document.querySelectorAll('#num-controls .chip').forEach(el => el.classList.toggle('active', el === btn || el.dataset.nsort === state.numSort));
+      renderCountries();
+    }
+
     function renderCountries() {
       const box = document.getElementById('num-countries');
-      if (state.numbersEnabled === false) {
-        box.innerHTML = '<div class="card-soft" style="text-align:center;color:var(--muted);padding:24px;">Virtual nomerlar bo\'limi vaqtincha o\'chirilgan.</div>';
+      const ctrl = document.getElementById('num-controls');
+      const numOff = state.numbersEnabled === false || state.services.numbers === false;
+      if (ctrl) ctrl.classList.toggle('hidden', numOff);
+      if (numOff) {
+        box.innerHTML = `
+          <div class="card svc-off">
+            <div class="svc-off-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="6" x2="12" y2="14"/><circle cx="12" cy="18.2" r="0.9" fill="currentColor" stroke="none"/></svg></div>
+            <div class="svc-off-title">Virtual nomer xizmati vaqtincha to'xtatilgan</div>
+            <div class="svc-off-sub">Tez orada qayta ishga tushiriladi. Boshqa bo'limlardan bemalol foydalanishingiz mumkin.</div>
+          </div>
+        `;
         return;
       }
       if (state.numbersProviderDown && !state.countries.length) {
@@ -1684,7 +1787,12 @@
         return;
       }
       const q = (document.getElementById('num-search').value || '').trim().toLowerCase();
-      const list = state.countries.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+      let list = state.countries.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+      if (state.numSort === 'cheap') {
+        list = [...list].sort((a, b) => Number(a.price_uzs || 0) - Number(b.price_uzs || 0));
+      } else if (state.numSort === 'expensive') {
+        list = [...list].sort((a, b) => Number(b.price_uzs || 0) - Number(a.price_uzs || 0));
+      }
       if (!list.length) {
         box.innerHTML = '<div class="card-soft" style="text-align:center;color:var(--muted);padding:24px;">Mos davlat topilmadi</div>';
         return;
@@ -1958,16 +2066,103 @@
       else window.open(u, '_blank');
     }
 
+    function openExternalTgLink(url) {
+      if (!url) return;
+      if (tg && tg.openTelegramLink && url.startsWith('https://t.me/')) tg.openTelegramLink(url);
+      else window.open(url, '_blank');
+    }
+
+    function showGate(mode, title, msg, channels = []) {
+      const ov = document.getElementById('gate-overlay');
+      document.getElementById('gate-title').innerText = title || 'Kirish cheklangan';
+      document.getElementById('gate-msg').innerText = msg || '';
+      const act = document.getElementById('gate-actions');
+      if (mode === 'sub') {
+        const chBtns = (channels || []).map(ch =>
+          `<button class="btn btn-soft" onclick="openExternalTgLink('${escapeHtml(ch.invite_link || '')}')">📢 ${escapeHtml(ch.title || 'Kanalga o\'tish')}</button>`
+        ).join('');
+        act.innerHTML = chBtns + `<button id="btn-gate-sub" class="btn btn-primary" onclick="verifyWebAppSub()">✅ Obunani tekshirish</button>`;
+      } else if (mode === 'maintenance') {
+        act.innerHTML = `<button class="btn btn-primary" onclick="loadUserInfo(true)">🔄 Qayta tekshirish</button>`;
+      } else {
+        act.innerHTML = '';
+      }
+      ov.classList.remove('hidden');
+    }
+
+    function hideGate() {
+      document.getElementById('gate-overlay').classList.add('hidden');
+    }
+
+    async function verifyWebAppSub() {
+      const btn = document.getElementById('btn-gate-sub');
+      if (btn) { btn.disabled = true; btn.innerText = 'Tekshirilmoqda...'; }
+      try {
+        const api = await ensureApiUrl();
+        const r = await apiFetch(`${api}/api/check_sub?user_id=${state.userId}&_t=${Date.now()}`, { cache: 'no-store' });
+        const d = await r.json();
+        if (d && d.success && d.is_subscribed) {
+          hideGate();
+          showToast("Obuna tasdiqlandi!");
+          await loadUserInfo(false);
+        } else {
+          if (d && d.unsubscribed) {
+            showGate('sub', "Majburiy obuna talab qilinadi", "Web App’dan foydalanish uchun quyidagi kanallarga obuna bo'ling:", d.unsubscribed);
+          }
+          showToast("Hali barcha kanallarga obuna bo'lmadingiz!");
+        }
+      } catch (e) {
+        showToast('Tekshirishda xatolik');
+      } finally {
+        const b2 = document.getElementById('btn-gate-sub');
+        if (b2) { b2.disabled = false; b2.innerText = "✅ Obunani tekshirish"; }
+      }
+    }
+
+    function applyServicesStatus() {
+      const s = state.services || { stars: true, premium: true, gift: true, numbers: true };
+      const map = [
+        ['stars', 'stars-body', 'stars-disabled'],
+        ['premium', 'prem-body', 'prem-disabled'],
+        ['gift', 'gift-body', 'gift-disabled'],
+      ];
+      map.forEach(([k, bodyId, offId]) => {
+        const on = s[k] !== false;
+        document.getElementById(bodyId)?.classList.toggle('hidden', !on);
+        document.getElementById(offId)?.classList.toggle('hidden', on);
+      });
+      state.numbersEnabled = s.numbers !== false;
+      renderCountries();
+    }
+
     async function loadUserInfo(manual = false) {
       const api = await ensureApiUrl();
       if (!api || !state.userId) return;
       try {
         const r = await apiFetch(`${api}/api/user_info?user_id=${state.userId}&_t=${Date.now()}`, { cache: 'no-store' });
         const d = await r.json();
-        if (!d || !d.success) return;
+        if (!d || !d.success) {
+          if (r.status === 503 || d?.error === 'maintenance') {
+            showGate('maintenance', 'Texnik ishlar olib borilmoqda', d?.message || "Bot va Web App vaqtincha texnik profilaktika rejimida. Tez orada ishga tushadi!");
+            if (manual) showToast('Texnik ishlar hali davom etmoqda');
+            return;
+          }
+          if (d?.error === 'subscription_required') {
+            showGate('sub', "Majburiy obuna talab qilinadi", d?.message || "Web App’dan foydalanish uchun quyidagi kanallarga obuna bo'ling:", d?.unsubscribed || []);
+            return;
+          }
+          if (d?.error === 'banned') {
+            showGate('banned', 'Kirish cheklangan', d?.message || "Siz botdan foydalanishdan bloklangansiz.");
+            return;
+          }
+          return;
+        }
+        hideGate();
         state.balance = Number(d.balance || 0);
         state.prices = d.prices || state.prices;
         state.brand = d.brand || state.brand;
+        state.services = d.services || state.services;
+        state.numbersEnabled = d.numbers_enabled !== false;
         state.refStats = d.referral_stats || state.refStats;
         state.orders = d.detailed_orders || [];
         state.numberOrders = d.number_orders || [];
@@ -1982,6 +2177,7 @@
         document.getElementById('btn-main-ch').classList.toggle('hidden', !state.brand.main_channel);
         document.getElementById('btn-proof').classList.toggle('hidden', !state.brand.proof_channel);
 
+        applyServicesStatus();
         updateStarsSummary();
         updatePremSummary();
         renderNumberShortfall();
