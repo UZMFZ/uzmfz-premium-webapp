@@ -1190,13 +1190,38 @@
       navigator.clipboard?.writeText(txt).then(() => showToast(customMsg || 'Nusxalandi')).catch(() => showToast(txt));
     }
 
+    function sanitizeApiUrl(raw) {
+      if (!raw || typeof raw !== 'string') return '';
+      let val = raw.trim();
+      try {
+        if (val.includes('%3A') || val.includes('%2F')) val = decodeURIComponent(val);
+      } catch (e) {
+        return '';
+      }
+      try {
+        const u = new URL(val);
+        if (u.protocol !== 'https:') return '';
+        const host = (u.hostname || '').toLowerCase();
+        if (!/^[a-z0-9-]+\.trycloudflare\.com$/.test(host)) return '';
+        return `${u.protocol}//${u.host}`;
+      } catch (e) {
+        return '';
+      }
+    }
+
     function apiFetch(url, opts = {}) {
       const headers = Object.assign({}, opts.headers || {});
-      if (tg && tg.initData) headers['X-Telegram-Init-Data'] = tg.initData;
+      try {
+        const u = new URL(url, window.location.origin);
+        if (tg && tg.initData && sanitizeApiUrl(`${u.protocol}//${u.host}`)) {
+          headers['X-Telegram-Init-Data'] = tg.initData;
+        }
+      } catch (e) {}
       return fetch(url, Object.assign({}, opts, { headers }));
     }
 
     async function ensureApiUrl() {
+      state.apiUrl = sanitizeApiUrl(state.apiUrl);
       if (state.apiUrl) {
         try {
           const ctrl = new AbortController();
@@ -1210,14 +1235,18 @@
         const r = await fetch(`./api.json?t=${Date.now()}`, { cache: 'no-store' });
         if (r.ok) {
           const d = await r.json();
-          if (d && d.api_url) {
-            state.apiUrl = d.api_url.replace(/\/+$/, '');
+          const clean = sanitizeApiUrl(d && d.api_url);
+          if (clean) {
+            state.apiUrl = clean;
             localStorage.setItem('uzmfz_api_url', state.apiUrl);
             return state.apiUrl;
           }
         }
       } catch (e) {}
-      return state.apiUrl || localStorage.getItem('uzmfz_api_url') || '';
+      const cached = sanitizeApiUrl(localStorage.getItem('uzmfz_api_url') || '');
+      if (!cached) localStorage.removeItem('uzmfz_api_url');
+      state.apiUrl = state.apiUrl || cached;
+      return state.apiUrl;
     }
 
     function applyTheme(dark) {
@@ -1536,7 +1565,7 @@
         const active = state.selectedGift && String(state.selectedGift.id) === String(g.id);
         const media = g.image_url ? `<img class="gift-img" src="${escapeHtml(state.apiUrl + g.image_url)}" alt="" />` : `<div class="gift-em">${escapeHtml(g.emoji || '🎁')}</div>`;
         return `
-          <div class="gift-tile ${active ? 'active' : ''}" onclick="pickGift('${escapeHtml(g.id)}')">
+          <div class="gift-tile ${active ? 'active' : ''}" data-action="pick-gift" data-id="${escapeHtml(g.id)}">
             ${media}
             <div style="font-size:11.5px;font-weight:700;color:var(--text);">${escapeHtml(fmtSum(g.price_uzs))}</div>
           </div>
@@ -1675,24 +1704,26 @@
       }
       wrap.innerHTML = list.map(o => {
         const isDone = o.status === 'COMPLETED' && o.code;
+        const oid = Number(o.id || 0);
+        const canCancel = Boolean(o.can_cancel);
         return `
           <div class="num-live-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span style="font-size:12px;font-weight:700;color:var(--muted);">${escapeHtml(o.country_name)} · #${o.id}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">${escapeHtml(o.country_name)} · #${oid}</span>
               ${isDone ? '<span class="st-pill ok">Kod keldi</span>' : '<span class="wait-pill">Kod kutilmoqda...</span>'}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-              <div class="phone-big" onclick="copyText('${escapeHtml(o.phone_number)}')">${escapeHtml(o.phone_number)}</div>
-              <button class="self-btn" style="height:34px;" onclick="copyText('${escapeHtml(o.phone_number)}')">Nusxalash</button>
+              <div class="phone-big" data-action="copy" data-copy="${escapeHtml(o.phone_number)}">${escapeHtml(o.phone_number)}</div>
+              <button class="self-btn" style="height:34px;" data-action="copy" data-copy="${escapeHtml(o.phone_number)}">Nusxalash</button>
             </div>
             ${isDone ? `
-              <div class="code-box" onclick="copyText('${escapeHtml(o.code)}')">
+              <div class="code-box" data-action="copy" data-copy="${escapeHtml(o.code)}">
                 <div>
                   <div style="font-size:11px;font-weight:700;opacity:0.85;">Telegram kirish kodi</div>
                   <div class="code-val">${escapeHtml(o.code)}</div>
                   ${o.twofa_pass ? `<div style="font-size:12px;font-weight:700;margin-top:4px;">2FA Parol: ${escapeHtml(o.twofa_pass)}</div>` : ''}
                 </div>
-                <button class="self-btn" style="height:34px;" onclick="event.stopPropagation(); copyText('${escapeHtml(o.code)}')">Copy</button>
+                <button class="self-btn" style="height:34px;" data-action="copy" data-copy="${escapeHtml(o.code)}">Copy</button>
               </div>
             ` : `
               <div style="font-size:12px;color:var(--muted);margin:8px 0 10px;">
@@ -1700,24 +1731,28 @@
                 2. Kod so'raganingizdan so'ng pastdagi tugmani bosing (yoki avtomatik chiqadi).
               </div>
               <div style="display:flex;gap:8px;">
-                <button class="btn btn-primary" style="padding:10px;flex:1;" onclick="checkNumberCode(${o.id})">Kodni tekshirish</button>
-                ${o.provider === '5sim' ? `<button class="btn btn-danger" style="padding:10px;width:auto;padding-left:14px;padding-right:14px;" onclick="cancelNumberOrder(${o.id})">Bekor</button>` : ''}
+                <button class="btn btn-primary" style="padding:10px;flex:1;" data-action="check-num" data-id="${oid}">Kodni tekshirish</button>
+                ${canCancel ? `<button class="btn btn-danger" style="padding:10px;width:auto;padding-left:14px;padding-right:14px;" data-action="cancel-num" data-id="${oid}">Bekor</button>` : ''}
               </div>
             `}
           </div>
         `;
       }).join('');
 
-      if (waiting.length) startNumPoll(waiting[0].id);
+      if (waiting.length) startNumPoll(Number(waiting[0].id || 0));
       else stopNumPoll();
     }
 
     function startNumPoll(orderId) {
-      if (state.numPollId) return;
+      if (!orderId) return;
+      if (state.numPollId && state.numPollOrderId === orderId) return;
+      stopNumPoll();
+      state.numPollOrderId = orderId;
       state.numPollId = setInterval(() => checkNumberCode(orderId, true), 5000);
     }
     function stopNumPoll() {
       if (state.numPollId) { clearInterval(state.numPollId); state.numPollId = null; }
+      state.numPollOrderId = null;
     }
 
     async function checkNumberCode(orderId, silent = false) {
@@ -1726,9 +1761,16 @@
       try {
         const r = await apiFetch(`${api}/api/check_number_code?user_id=${state.userId}&order_id=${orderId}&_t=${Date.now()}`);
         const d = await r.json();
+        const st = d && d.order ? d.order.status : '';
         if (d.success && d.ready && d.order) {
           showToast(`Kod keldi: ${d.order.code}`);
+          stopNumPoll();
           loadNumbers(false);
+        } else if (['REFUNDED', 'EXPIRED', 'CANCELLED'].includes(st)) {
+          stopNumPoll();
+          if (d.message) showToast(d.message);
+          loadNumbers(false);
+          loadUserInfo(false);
         } else if (!silent) {
           showToast(d.message || 'Kod hali kelmadi, 5 soniyadan so‘ng yana bosing');
         }
@@ -1805,7 +1847,7 @@
           </div>
           <div class="c-right">
             <span class="c-price">${escapeHtml(fmtSum(c.price_uzs))}</span>
-            <button class="buy-sm" onclick="buyNumber('${escapeHtml(c.code)}', '${escapeHtml(c.name)}', ${Number(c.price_uzs)})">Olish</button>
+            <button class="buy-sm" data-action="buy-num" data-code="${escapeHtml(c.code)}" data-name="${escapeHtml(c.name)}" data-price="${Number(c.price_uzs || 0)}">Olish</button>
           </div>
         </div>
       `).join('');
@@ -1926,17 +1968,28 @@
     }
 
     async function cancelDeposit() {
-      if (!state.activeDeposit) return;
-      const api = await ensureApiUrl();
-      const r = await apiFetch(`${api}/api/cancel_order`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user_id: state.userId, order_id: state.activeDeposit.order_id }),
-      });
-      if ((await r.json()).success) {
-        clearInterval(state.depTimerId);
-        state.activeDeposit = null;
-        renderDepositUI();
-        showToast('Chek bekor qilindi');
+      if (!state.activeDeposit || state.cancellingDep) return;
+      state.cancellingDep = true;
+      try {
+        const api = await ensureApiUrl();
+        if (!api) return;
+        const r = await apiFetch(`${api}/api/cancel_order`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: state.userId, order_id: state.activeDeposit.order_id }),
+        });
+        const d = await r.json();
+        if (d && d.success) {
+          clearInterval(state.depTimerId);
+          state.activeDeposit = null;
+          renderDepositUI();
+          showToast('Chek bekor qilindi');
+        } else {
+          showToast((d && d.error) || 'Chekni bekor qilib bo\'lmadi');
+        }
+      } catch (e) {
+        showToast('Server bilan aloqa xatosi');
+      } finally {
+        state.cancellingDep = false;
       }
     }
 
@@ -2020,10 +2073,10 @@
         return;
       }
       box.innerHTML = filtered.slice(0, 30).map(item => {
-        const cls = item.status === 'COMPLETED' ? 'ok' : (['PENDING', 'PROCESSING', 'WAITING_CODE'].includes(item.status) ? 'wait' : 'err');
-        const stMap = { COMPLETED: 'Bajarildi', WAITING_CODE: 'Kod kutilmoqda', PENDING: 'Kutilmoqda', PROCESSING: 'Jarayonda', EXPIRED: 'Muddati tugadi', REFUNDED: 'Qaytarildi', CANCELLED: 'Bekor', FAILED: 'Xato' };
+        const cls = item.status === 'COMPLETED' ? 'ok' : (['PENDING', 'PROCESSING', 'WAITING_CODE', 'AWAITING_ADMIN_DISPATCH', 'PENDING_ADMIN'].includes(item.status) ? 'wait' : 'err');
+        const stMap = { COMPLETED: 'Bajarildi', WAITING_CODE: 'Kod kutilmoqda', PENDING: 'Kutilmoqda', PROCESSING: 'Jarayonda', AWAITING_ADMIN_DISPATCH: 'Jarayonda', PENDING_ADMIN: 'Tekshirilmoqda', EXPIRED: 'Muddati tugadi', REFUNDED: 'Qaytarildi', CANCELLED: 'Bekor', FAILED: 'Xato' };
         return `
-          <div class="ord-row" ${item.code ? `onclick="copyText('${escapeHtml(item.code)}')"` : ''}>
+          <div class="ord-row" ${item.code ? `data-action="copy" data-copy="${escapeHtml(item.code)}"` : ''}>
             <div class="ord-top">
               <b style="font-size:13.5px;color:var(--text);">${escapeHtml(item.title)}</b>
               <span class="st-pill ${cls}">${escapeHtml(stMap[item.status] || item.status)}</span>
@@ -2038,7 +2091,7 @@
     }
 
     function copyReferral() {
-      const link = state.refStats.ref_link || (state.brand.bot ? `https://t.me/${state.brand.bot}?start=ref_${state.userId}` : '');
+      const link = state.refStats.referral_link || state.refStats.ref_link || (state.brand.bot ? `https://t.me/${state.brand.bot}?start=ref_${state.userId}` : '');
       if (link) copyText(link, 'Referal havola nusxalandi');
     }
 
@@ -2067,9 +2120,11 @@
     }
 
     function openExternalTgLink(url) {
-      if (!url) return;
-      if (tg && tg.openTelegramLink && url.startsWith('https://t.me/')) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
+      if (!url || typeof url !== 'string') return;
+      const clean = url.trim();
+      if (!clean.startsWith('https://') && !clean.startsWith('tg://')) return;
+      if (tg && tg.openTelegramLink && clean.startsWith('https://t.me/')) tg.openTelegramLink(clean);
+      else window.open(clean, '_blank', 'noopener,noreferrer');
     }
 
     function showGate(mode, title, msg, channels = []) {
@@ -2079,7 +2134,7 @@
       const act = document.getElementById('gate-actions');
       if (mode === 'sub') {
         const chBtns = (channels || []).map(ch =>
-          `<button class="btn btn-soft" onclick="openExternalTgLink('${escapeHtml(ch.invite_link || '')}')">📢 ${escapeHtml(ch.title || 'Kanalga o\'tish')}</button>`
+          `<button class="btn btn-soft" data-action="open-tg" data-url="${escapeHtml(ch.invite_link || '')}">📢 ${escapeHtml(ch.title || 'Kanalga o\'tish')}</button>`
         ).join('');
         act.innerHTML = chBtns + `<button id="btn-gate-sub" class="btn btn-primary" onclick="verifyWebAppSub()">✅ Obunani tekshirish</button>`;
       } else if (mode === 'maintenance') {
@@ -2213,9 +2268,33 @@
           document.getElementById('prof-user-sub').innerText = state.username ? `@${state.username} · ID ${state.userId}` : `ID ${state.userId}`;
         }
       }
+      // Xavfsiz event delegation (inline onclick XSS va apostrofli davlat xatolarining oldini oladi)
+      document.addEventListener('click', (ev) => {
+        const el = ev.target && ev.target.closest ? ev.target.closest('[data-action]') : null;
+        if (!el) return;
+        const act = el.dataset.action;
+        if (act === 'copy') {
+          ev.stopPropagation();
+          copyText(el.dataset.copy || '');
+        } else if (act === 'pick-gift') {
+          pickGift(el.dataset.id || '');
+        } else if (act === 'buy-num') {
+          buyNumber(el.dataset.code || '', el.dataset.name || '', Number(el.dataset.price || 0));
+        } else if (act === 'check-num') {
+          checkNumberCode(Number(el.dataset.id || 0));
+        } else if (act === 'cancel-num') {
+          cancelNumberOrder(Number(el.dataset.id || 0));
+        } else if (act === 'open-tg') {
+          openExternalTgLink(el.dataset.url || '');
+        }
+      });
+
       if (urlParams.get('api')) {
-        state.apiUrl = decodeURIComponent(urlParams.get('api')).replace(/\/+$/, '');
-        localStorage.setItem('uzmfz_api_url', state.apiUrl);
+        const safeApi = sanitizeApiUrl(urlParams.get('api'));
+        if (safeApi) {
+          state.apiUrl = safeApi;
+          localStorage.setItem('uzmfz_api_url', state.apiUrl);
+        }
       }
       if (urlParams.get('brand')) {
         const b = urlParams.get('brand');
